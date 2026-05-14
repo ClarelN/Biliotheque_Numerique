@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Laravel\Scout\Searchable;
+
+class Memoire extends Model
+{
+    use Searchable;
+
+    protected $table = 'memoires';
+
+    const STATUT_EN_ATTENTE = 'en_attente';
+    const STATUT_PRE_VALIDE = 'pre_valide';
+    const STATUT_VALIDE     = 'valide';
+    const STATUT_REJETE     = 'rejete';
+    const STATUT_PUBLIE     = 'publie';
+
+    const VISIBILITE_PUBLIC    = 'public';
+    const VISIBILITE_PRIVE     = 'prive';
+    const VISIBILITE_RESTREINT = 'restreint';
+
+    protected $fillable = [
+        'titre',
+        'resume',
+        'annee',
+        'langue',
+        'statut',
+        'visibilite',
+        'fichier_pdf',
+        'date_depot',
+        'date_validation',
+        'etudiant_id',
+        'enseignant_id',
+        'filiere_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'date_depot'      => 'date',
+            'date_validation' => 'date',
+        ];
+    }
+
+    public function etudiant()
+    {
+        return $this->belongsTo(Etudiant::class);
+    }
+
+    public function encadreur()
+    {
+        return $this->belongsTo(Enseignant::class, 'enseignant_id');
+    }
+
+    public function filiere()
+    {
+        return $this->belongsTo(Filiere::class);
+    }
+
+    public function motsCles()
+    {
+        return $this->belongsToMany(MotCle::class, 'memoire_mot_cle');
+    }
+
+    public function versions()
+    {
+        return $this->hasMany(Version::class);
+    }
+
+    public function derniereVersion()
+    {
+        return $this->hasOne(Version::class)->latestOfMany('numero');
+    }
+
+    public function validation()
+    {
+        return $this->hasOne(Validation::class);
+    }
+
+    public function conformiteRapport()
+    {
+        return $this->hasOne(ConformiteRapport::class);
+    }
+
+    public function jury()
+    {
+        return $this->belongsToMany(Enseignant::class, 'jury', 'memoire_id', 'enseignant_id')
+            ->using(Jury::class)
+            ->withPivot('role_jury');
+    }
+
+    public function scopePublie($query)
+    {
+        return $query->where('statut', self::STATUT_PUBLIE);
+    }
+
+    public function scopeEnAttente($query)
+    {
+        return $query->where('statut', self::STATUT_EN_ATTENTE);
+    }
+
+    public function scopePreValide($query)
+    {
+        return $query->where('statut', self::STATUT_PRE_VALIDE);
+    }
+
+    public function scopeDeFiliere($query, int $filiereId)
+    {
+        return $query->where('filiere_id', $filiereId);
+    }
+
+    public function scopeDeAnnee($query, int $annee)
+    {
+        return $query->where('annee', $annee);
+    }
+
+    public function scopeVisiblePar($query, ?User $user = null)
+    {
+        if ($user && $user->isAdministrateur()) {
+            return $query;
+        }
+
+        if ($user && $user->isEtudiant()) {
+            return $query->where(function ($q) use ($user) {
+                $q->where('visibilite', self::VISIBILITE_PUBLIC)
+                    ->orWhere('visibilite', self::VISIBILITE_RESTREINT)
+                    ->orWhere(function ($q2) use ($user) {
+                        $q2->where('visibilite', self::VISIBILITE_PRIVE)
+                            ->whereHas('etudiant', fn ($e) => $e->where('user_id', $user->id));
+                    });
+            });
+        }
+
+        if ($user && $user->isEnseignant()) {
+            return $query->where(function ($q) use ($user) {
+                $q->where('visibilite', self::VISIBILITE_PUBLIC)
+                    ->orWhere('visibilite', self::VISIBILITE_RESTREINT)
+                    ->orWhere(function ($q2) use ($user) {
+                        $q2->where('visibilite', self::VISIBILITE_PRIVE)
+                            ->whereHas('encadreur', fn ($e) => $e->where('user_id', $user->id));
+                    });
+            });
+        }
+
+        return $query->where('visibilite', self::VISIBILITE_PUBLIC);
+    }
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id'     => $this->id,
+            'titre'  => $this->titre,
+            'resume' => $this->resume,
+            'annee'  => $this->annee,
+            'langue' => $this->langue,
+        ];
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return $this->statut === self::STATUT_PUBLIE;
+    }
+}
