@@ -1,14 +1,13 @@
 @extends('layouts.app')
 @section('title', 'Tableau de bord')
-@section('page-title', 'Tableau de bord')
 
 @section('content')
 @php $user = auth()->user(); $etudiant = $user->etudiant; @endphp
 
 {{-- En-tête --}}
 <div class="mb-6">
-  <h1 class="text-xl font-bold text-slate-800">Bonjour, {{ $user->prenom }}</h1>
-  <p class="text-sm text-slate-400 mt-0.5">{{ $etudiant->filiere->nom }} &mdash; Matricule {{ $etudiant->matricule }}</p>
+  <h1 class="text-3xl font-medium text-slate-900">Bonjour, {{ $user->prenom }}</h1>
+  <p class="text-sm text-slate-400 mt-0.5">{{ $etudiant->filiere->nom }}, matricule {{ $etudiant->matricule }}</p>
 </div>
 
 {{-- Stats --}}
@@ -32,8 +31,8 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
   {{-- Derniers mémoires --}}
-  <div class="lg:col-span-2 bg-white border border-blue-50 rounded-2xl">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-blue-50">
+  <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
       <p class="text-sm font-bold text-slate-700">Mes derniers mémoires</p>
       <a href="{{ route('etudiant.memoires.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">Voir tout</a>
     </div>
@@ -46,12 +45,12 @@
         actionLabel="Déposer un mémoire"
       />
     @else
-      <div class="divide-y divide-blue-50/50">
+      <div class="divide-y divide-slate-100/50">
         @foreach($derniersMemoires as $m)
           <div class="flex items-center gap-4 px-6 py-4 hover:bg-blue-50/20 transition">
             <div class="flex-1 min-w-0">
               <p class="text-sm font-semibold text-slate-700 truncate">{{ $m->titre }}</p>
-              <p class="text-xs text-slate-400 mt-0.5">{{ $m->filiere->nom }} &mdash; {{ $m->date_depot->format('d/m/Y') }}</p>
+              <p class="text-xs text-slate-400 mt-0.5">{{ $m->filiere->nom }}, déposé le {{ $m->date_depot->format('d/m/Y') }}</p>
             </div>
             <x-badge-statut :statut="$m->statut" />
             <a href="{{ route('etudiant.memoires.lire', $m) }}"
@@ -63,7 +62,7 @@
           </div>
         @endforeach
       </div>
-      <div class="px-6 py-3 border-t border-blue-50">
+      <div class="px-6 py-3 border-t border-slate-200">
         <a href="{{ route('etudiant.memoires.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
           Voir tous mes mémoires →
         </a>
@@ -72,8 +71,8 @@
   </div>
 
   {{-- Activité récente --}}
-  <div class="bg-white border border-blue-50 rounded-2xl">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-blue-50">
+  <div class="bg-white border border-slate-200 rounded-2xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
       <p class="text-sm font-bold text-slate-700">Activité récente</p>
       <a href="{{ route('etudiant.notifications') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">Voir tout</a>
     </div>
@@ -83,7 +82,7 @@
         icon='<path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>'
       />
     @else
-      <div class="divide-y divide-blue-50/50">
+      <div class="divide-y divide-slate-100/50">
         @foreach($notifications as $n)
           <div class="flex items-start gap-3 px-6 py-3.5">
             <div class="h-7 w-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -101,7 +100,7 @@
           </div>
         @endforeach
       </div>
-      <div class="px-6 py-3 border-t border-blue-50">
+      <div class="px-6 py-3 border-t border-slate-200">
         <a href="{{ route('etudiant.notifications') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
           Voir toutes les notifications →
         </a>
@@ -110,31 +109,4 @@
   </div>
 </div>
 
-{{-- Raccourcis --}}
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-  <a href="{{ route('etudiant.memoires.create') }}"
-     class="bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-2xl p-5 flex items-center gap-4 transition">
-    <div class="h-10 w-10 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-      <svg class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-      </svg>
-    </div>
-    <div>
-      <p class="text-sm font-semibold text-slate-700">Déposer un mémoire</p>
-      <p class="text-xs text-slate-400">Soumettre un nouveau travail</p>
-    </div>
-  </a>
-  <a href="{{ route('search.index') }}"
-     class="bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl p-5 flex items-center gap-4 transition">
-    <div class="h-10 w-10 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0">
-      <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-      </svg>
-    </div>
-    <div>
-      <p class="text-sm font-semibold text-slate-700">Rechercher des mémoires</p>
-      <p class="text-xs text-slate-400">Consulter les archives publiées</p>
-    </div>
-  </a>
-</div>
 @endsection

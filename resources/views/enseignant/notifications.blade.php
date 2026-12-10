@@ -1,11 +1,11 @@
 @extends('layouts.app')
 @section('title', 'Notifications')
-@section('page-title', 'Notifications')
+@section('entete', 'Notifications')
 
 @section('content')
 <div class="max-w-3xl">
-  <div class="bg-white border border-blue-50 rounded-2xl">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-blue-50">
+  <div class="bg-white border border-slate-200 rounded-2xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
       <p class="text-sm font-bold text-slate-700">Toutes les notifications</p>
       @if($notifications->isNotEmpty())
         <form method="POST" action="{{ route('enseignant.notifications.read-all') }}">
@@ -24,7 +24,7 @@
         icon='<path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>'
       />
     @else
-      <div class="divide-y divide-blue-50/50">
+      <div class="divide-y divide-slate-100/50">
         @foreach($notifications as $n)
           @php
             $isRead = !is_null($n->read_at);
@@ -40,7 +40,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-sm text-slate-700 leading-snug {{ $isRead ? '' : 'font-semibold' }}">{{ $n->data['message'] ?? 'Nouvelle notification' }}</p>
-              <p class="text-xs text-slate-400 mt-0.5">{{ $n->created_at->diffForHumans() }} &mdash; {{ $n->created_at->format('d/m/Y à H:i') }}</p>
+              <p class="text-xs text-slate-400 mt-0.5"><time datetime="{{ $n->created_at->toIso8601String() }}" title="{{ $n->created_at->format('d/m/Y à H:i') }}">{{ $n->created_at->diffForHumans() }}</time></p>
             </div>
             @if(!$isRead)
               <div class="h-2.5 w-2.5 bg-blue-400 rounded-full flex-shrink-0 mt-1.5"></div>
@@ -48,7 +48,7 @@
           </div>
         @endforeach
       </div>
-      <div class="px-6 py-4 border-t border-blue-50">
+      <div class="px-6 py-4 border-t border-slate-200">
         {{ $notifications->links() }}
       </div>
     @endif

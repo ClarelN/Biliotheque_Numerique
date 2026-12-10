@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Filières')
-@section('page-title', 'Filières')
+@section('entete', 'Filières')
 
 @section('content')
 <div class="flex items-center justify-between mb-5">
@@ -8,7 +8,7 @@
     <span class="font-semibold text-slate-700">{{ $filieres->count() }}</span> filière(s)
   </p>
   <a href="{{ route('admin.filieres.create') }}"
-     class="inline-flex items-center gap-2 bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition shadow-sm shadow-blue-100">
+     class="inline-flex items-center gap-2 bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition">
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
     </svg>
@@ -27,7 +27,7 @@
 @else
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     @foreach($filieres as $f)
-      <div class="bg-white border border-blue-50 rounded-2xl p-5 hover:border-blue-200 hover:shadow-sm transition">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-200 hover:shadow-sm transition">
         <div class="flex items-start justify-between mb-3">
           <div class="h-10 w-10 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
             <svg class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

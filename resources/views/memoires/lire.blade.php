@@ -1,321 +1,92 @@
 @extends('layouts.app')
-@section('title', $memoire->titre)
-@section('page-title', 'Lecture du mémoire')
+@section('title', 'Lecture : '.$memoire->titre)
 
-@push('styles')
-<style>
-  #pdf-container { scroll-behavior: smooth; }
-  .pdf-page-wrapper { margin-bottom: 12px; border-radius: 4px; overflow: hidden; }
-  #pdf-container:fullscreen,
-  #pdf-container:-webkit-full-screen,
-  #pdf-container:-moz-full-screen {
-    background: #374151; padding: 20px; overflow-y: auto;
-  }
-  .pdf-toolbar button { user-select: none; }
-</style>
-@endpush
+@php
+  $telechargement = match (true) {
+    request()->routeIs('etudiant.*') => route('etudiant.memoires.telecharger', $memoire),
+    request()->routeIs('enseignant.*') => route('enseignant.memoires.telecharger', $memoire),
+    request()->routeIs('admin.*') => route('admin.validations.telecharger', $memoire),
+    auth()->check() => route('search.telecharger', $memoire),
+    default => null,
+  };
+  $retour = url()->previous() !== url()->current() ? url()->previous() : route('search.index');
+@endphp
 
 @section('content')
-<div class="grid grid-cols-4 gap-4 items-start">
+<div class="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
 
-  {{-- ── Colonne gauche : Métadonnées ──────────────────────────────── --}}
-  <div class="col-span-1 sticky top-20 space-y-4">
-    <div class="bg-white border border-blue-50 rounded-2xl p-5">
+  <aside class="lg:sticky lg:top-24 lg:self-start">
+    <a href="{{ $retour }}" class="text-sm text-slate-600 hover:text-blue-400 hover:underline">Retour</a>
 
-      {{-- Badges --}}
-      <div class="flex flex-wrap gap-1.5 mb-3">
-        <span class="text-xs font-semibold bg-blue-50 text-blue-400 px-2.5 py-1 rounded-xl">{{ $memoire->filiere->nom }}</span>
-        @auth
-          <x-badge-statut :statut="$memoire->statut" />
-        @endauth
-      </div>
-
-      {{-- Titre --}}
-      <p class="text-sm font-semibold text-slate-800 leading-snug mb-4">{{ $memoire->titre }}</p>
-
-      <div class="border-t border-blue-50 pt-4 space-y-2.5">
-        <div>
-          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">Auteur</p>
-          <p class="text-xs text-slate-700">{{ $memoire->etudiant->user->prenom }} {{ $memoire->etudiant->user->nom }}</p>
-        </div>
+    <div class="fiche mt-3 px-5 pb-10 pt-4">
+      <p class="cote">{{ $memoire->cote }}</p>
+      <h1 class="mt-2 text-lg leading-snug font-medium text-slate-900">{{ $memoire->titre }}</h1>
+      <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 text-sm leading-7">
+        <dt class="text-slate-500">Auteur</dt><dd>{{ $memoire->etudiant->user->prenom }} {{ $memoire->etudiant->user->nom }}</dd>
         @if($memoire->encadreur)
-        <div>
-          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">Encadreur</p>
-          <p class="text-xs text-slate-700">{{ $memoire->encadreur->user->prenom }} {{ $memoire->encadreur->user->nom }}</p>
-        </div>
+          <dt class="text-slate-500">Encadreur</dt><dd>{{ $memoire->encadreur->user->prenom }} {{ $memoire->encadreur->user->nom }}</dd>
         @endif
-        <div>
-          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">Année</p>
-          <p class="text-xs text-slate-700">{{ $memoire->annee }}</p>
-        </div>
-        <div>
-          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">Langue</p>
-          <p class="text-xs text-slate-700">{{ $memoire->langue }}</p>
-        </div>
-      </div>
-
-      {{-- Mots-clés --}}
-      @if($memoire->motsCles->isNotEmpty())
-        <div class="border-t border-blue-50 pt-4 mt-4">
-          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Mots-clés</p>
-          <div class="flex flex-wrap gap-1.5">
-            @foreach($memoire->motsCles as $mc)
-              <a href="{{ route('search.index', ['mot_cle' => $mc->libelle]) }}"
-                 class="text-xs bg-blue-50 text-blue-400 hover:bg-blue-100 px-2.5 py-1 rounded-xl transition font-medium">
-                {{ $mc->libelle }}
-              </a>
-            @endforeach
-          </div>
-        </div>
-      @endif
-
-      {{-- Actions --}}
-      <div class="border-t border-blue-50 pt-4 mt-4 space-y-2">
-        @auth
-          <a href="{{ route('search.telecharger', $memoire) }}"
-             class="flex items-center gap-2 border border-blue-100 text-slate-600 hover:bg-blue-50 font-medium text-xs px-4 py-2.5 rounded-xl transition justify-center">
-            <svg class="h-3.5 w-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-            Télécharger PDF
-          </a>
-        @endauth
-        <a href="{{ url()->previous() }}"
-           class="flex items-center gap-2 border border-slate-100 text-slate-500 hover:bg-slate-50 font-medium text-xs px-4 py-2.5 rounded-xl transition justify-center">
-          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-          </svg>
-          Retour
-        </a>
-      </div>
-
+        <dt class="text-slate-500">Année</dt><dd>{{ $memoire->annee }}</dd>
+        <dt class="text-slate-500">Langue</dt><dd>{{ $memoire->langue }}</dd>
+      </dl>
+      @auth
+        @if($memoire->statut !== 'publie')
+          <x-badge-statut :statut="$memoire->statut" class="mt-3" />
+        @endif
+      @endauth
     </div>
-  </div>
 
-  {{-- ── Colonne droite : Viewer PDF ────────────────────────────────── --}}
-  <div class="col-span-3">
-    <div class="bg-white border border-blue-50 rounded-2xl overflow-hidden">
+    @if($telechargement)
+      <a href="{{ $telechargement }}" class="mt-4 flex justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:border-blue-300">
+        Télécharger le PDF
+      </a>
+    @endif
+  </aside>
 
-      {{-- Toolbar --}}
-      <div class="pdf-toolbar h-12 bg-[#F7F9FC] border-b border-blue-50 flex items-center justify-between px-4 gap-3">
+  <section data-lecteur="{{ $streamUrl }}" data-echelle="1.2" aria-label="Lecteur du document"
+    class="flex min-w-0 flex-col overflow-hidden border border-slate-300 bg-slate-200 fullscreen:bg-slate-800">
 
-        {{-- Nom fichier --}}
-        <p class="text-xs text-slate-400 truncate max-w-[160px] hidden sm:block">
-          {{ Str::slug($memoire->titre) }}.pdf
-        </p>
-
-        {{-- Navigation pages --}}
-        <div class="flex items-center gap-2 mx-auto">
-          <button id="btn-prev" title="Page précédente"
-            class="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-blue-100 text-slate-500 transition disabled:opacity-40">
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-            </svg>
-          </button>
-          <div class="flex items-center gap-1.5 text-xs text-slate-500">
-            <input id="page-input" type="number" value="1" min="1"
-              class="w-10 text-center bg-white border border-blue-100 rounded-lg py-0.5 text-xs text-slate-700 outline-none focus:border-blue-300 transition" />
-            <span>sur <span id="total-pages">—</span></span>
-          </div>
-          <button id="btn-next" title="Page suivante"
-            class="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-blue-100 text-slate-500 transition">
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-            </svg>
-          </button>
-        </div>
-
-        {{-- Zoom + plein écran + télécharger --}}
-        <div class="flex items-center gap-1">
-          <button id="btn-zoom-out" title="Zoom -"
-            class="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-blue-100 text-slate-500 transition text-sm font-bold">
-            −
-          </button>
-          <span id="zoom-display" class="text-xs text-slate-500 w-10 text-center">120%</span>
-          <button id="btn-zoom-in" title="Zoom +"
-            class="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-blue-100 text-slate-500 transition text-sm font-bold">
-            +
-          </button>
-          <button id="btn-fullscreen" title="Plein écran"
-            class="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-blue-100 text-slate-500 transition ml-1">
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 14H4m0 0v-4m0 4l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-            </svg>
-          </button>
-          <a id="btn-dl" href="{{ $streamUrl }}" download
-             title="Télécharger"
-             class="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-blue-100 text-slate-500 transition ml-0.5">
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-          </a>
-        </div>
-
+    <div class="flex h-12 shrink-0 items-center gap-3 border-b border-slate-300 bg-papier px-3 text-sm text-slate-700">
+      <div class="flex items-center gap-1">
+        <button type="button" data-lecteur-action="precedente" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-200" aria-label="Page précédente">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <label class="flex items-center gap-1.5">
+          <span class="sr-only">Aller à la page</span>
+          <input data-lecteur-page type="number" value="1" min="1" inputmode="numeric"
+            class="w-14 rounded-lg border border-slate-300 bg-white py-0.5 text-center tabular-nums" />
+        </label>
+        <span class="tabular-nums">sur <span data-lecteur-total>…</span></span>
+        <button type="button" data-lecteur-action="suivante" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-200" aria-label="Page suivante">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
-      {{-- Zone PDF --}}
-      <div id="pdf-container"
-           class="w-full overflow-auto bg-slate-100 flex flex-col items-center py-4 space-y-3"
-           style="height: calc(100vh - 220px); min-height: 600px;">
-
-        {{-- Loading --}}
-        <div id="pdf-loading" class="flex flex-col items-center justify-center h-full w-full">
-          <div class="h-10 w-10 border-4 border-blue-200 border-t-blue-400 rounded-full animate-spin mb-4"></div>
-          <p class="text-slate-400 text-sm">Chargement du document...</p>
-        </div>
-
-        {{-- Erreur --}}
-        <div id="pdf-error" class="hidden flex-col items-center justify-center h-full w-full">
-          <div class="h-12 w-12 bg-red-50 rounded-2xl flex items-center justify-center mb-3">
-            <svg class="h-6 w-6 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-            </svg>
-          </div>
-          <p class="text-slate-600 font-medium text-sm">Impossible d'afficher le PDF</p>
-          <p class="text-slate-400 text-xs mt-1">Vous pouvez le télécharger pour le consulter</p>
-          <a href="{{ $streamUrl }}" download
-             class="mt-4 bg-blue-400 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-sm font-semibold transition">
-            Télécharger le PDF
-          </a>
-        </div>
-
+      <div class="ml-auto flex items-center gap-1">
+        <button type="button" data-lecteur-action="zoom-moins" class="grid h-8 w-8 place-items-center rounded-lg text-lg hover:bg-slate-200" aria-label="Réduire">−</button>
+        <span data-lecteur-zoom class="w-14 text-center tabular-nums" aria-live="polite">120 %</span>
+        <button type="button" data-lecteur-action="zoom-plus" class="grid h-8 w-8 place-items-center rounded-lg text-lg hover:bg-slate-200" aria-label="Agrandir">+</button>
+        <button type="button" data-lecteur-action="plein-ecran" class="ml-1 grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-200" aria-label="Plein écran">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
       </div>
-
     </div>
-  </div>
 
+    <div data-lecteur-pages tabindex="0" aria-label="Pages du document, flèches gauche et droite pour changer de page"
+      class="relative flex h-[calc(100vh-12rem)] min-h-[32rem] flex-col items-center gap-4 overflow-auto p-4 [&_.page-pdf]:shrink-0 [&_.page-pdf]:bg-white [&_.page-pdf]:shadow [&_canvas]:h-full [&_canvas]:w-full">
+      <p data-lecteur-chargement class="m-auto text-sm text-slate-600">Ouverture du document…</p>
+      <div data-lecteur-erreur hidden class="m-auto max-w-sm text-center">
+        <p class="font-serif text-lg text-slate-800">Ce document ne peut pas s'afficher ici.</p>
+        <p class="mt-1 text-sm text-slate-600">Le fichier est peut-être endommagé ou dans un format non pris en charge.</p>
+        @if($telechargement)
+          <a href="{{ $telechargement }}" class="mt-4 inline-block rounded-xl bg-blue-400 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500">Télécharger le PDF</a>
+        @endif
+      </div>
+    </div>
+  </section>
 </div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-  const pdfUrl       = '{{ $streamUrl }}';
-  const container    = document.getElementById('pdf-container');
-  const loadingEl    = document.getElementById('pdf-loading');
-  const errorEl      = document.getElementById('pdf-error');
-  const pageInput    = document.getElementById('page-input');
-  const totalPagesEl = document.getElementById('total-pages');
-  const zoomDisplay  = document.getElementById('zoom-display');
-
-  let pdfDoc       = null;
-  let currentPage  = 1;
-  let totalPages   = 0;
-  let currentScale = 1.2;
-
-  // ── Chargement ──────────────────────────────────────────────────────────
-  async function loadPDF() {
-    try {
-      const task = pdfjsLib.getDocument({ url: pdfUrl, withCredentials: true });
-      pdfDoc     = await task.promise;
-      totalPages = pdfDoc.numPages;
-
-      if (totalPagesEl) totalPagesEl.textContent = totalPages;
-      if (pageInput)    pageInput.max = totalPages;
-
-      loadingEl.style.display = 'none';
-
-      for (let i = 1; i <= totalPages; i++) {
-        await renderPage(i);
-      }
-
-      // Observer le scroll pour mettre à jour le n° de page
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            const n = parseInt(e.target.id.replace('page-', ''));
-            if (!isNaN(n)) { currentPage = n; if (pageInput) pageInput.value = n; }
-          }
-        });
-      }, { root: container, threshold: 0.4 });
-
-      document.querySelectorAll('.pdf-page-wrapper').forEach(p => io.observe(p));
-
-    } catch (err) {
-      console.error('PDF.js erreur:', err);
-      loadingEl.style.display = 'none';
-      errorEl.classList.remove('hidden');
-      errorEl.style.display = 'flex';
-    }
-  }
-
-  // ── Rendu d'une page ────────────────────────────────────────────────────
-  async function renderPage(pageNum) {
-    const page     = await pdfDoc.getPage(pageNum);
-    const viewport = page.getViewport({ scale: currentScale });
-    const dpr      = window.devicePixelRatio || 1;
-
-    const w = Math.floor(viewport.width);
-    const h = Math.floor(viewport.height);
-
-    const wrapper  = document.createElement('div');
-    wrapper.className = 'pdf-page-wrapper relative shadow-md';
-    wrapper.id    = 'page-' + pageNum;
-    wrapper.style.cssText = `width:${w}px;height:${h}px;background:white;flex-shrink:0;`;
-
-    const canvas  = document.createElement('canvas');
-    canvas.width  = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    canvas.style.width  = w + 'px';
-    canvas.style.height = h + 'px';
-    canvas.style.display = 'block';
-    wrapper.appendChild(canvas);
-
-    container.appendChild(wrapper);
-
-    await page.render({
-      canvasContext: canvas.getContext('2d'),
-      viewport,
-      transform: [dpr, 0, 0, dpr, 0, 0],
-    }).promise;
-
-    const badge = document.createElement('div');
-    badge.className = 'absolute bottom-2 right-3 text-xs text-slate-300 select-none pointer-events-none';
-    badge.textContent = pageNum + ' / ' + totalPages;
-    wrapper.appendChild(badge);
-  }
-
-  // ── Navigation ──────────────────────────────────────────────────────────
-  function goToPage(num) {
-    const el = document.getElementById('page-' + num);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      currentPage = num;
-      if (pageInput) pageInput.value = num;
-    }
-  }
-
-  // ── Zoom ────────────────────────────────────────────────────────────────
-  async function applyZoom(newScale) {
-    currentScale = Math.max(0.5, Math.min(3.0, newScale));
-    if (zoomDisplay) zoomDisplay.textContent = Math.round(currentScale * 100) + '%';
-    container.querySelectorAll('.pdf-page-wrapper').forEach(p => p.remove());
-    for (let i = 1; i <= totalPages; i++) { await renderPage(i); }
-  }
-
-  // ── Listeners ───────────────────────────────────────────────────────────
-  document.getElementById('btn-prev')?.addEventListener('click', () => {
-    if (currentPage > 1) goToPage(currentPage - 1);
-  });
-  document.getElementById('btn-next')?.addEventListener('click', () => {
-    if (currentPage < totalPages) goToPage(currentPage + 1);
-  });
-  pageInput?.addEventListener('change', () => {
-    const n = parseInt(pageInput.value);
-    if (n >= 1 && n <= totalPages) goToPage(n);
-  });
-  document.getElementById('btn-zoom-in')?.addEventListener('click', () => applyZoom(currentScale + 0.2));
-  document.getElementById('btn-zoom-out')?.addEventListener('click', () => applyZoom(currentScale - 0.2));
-  document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
-    const el = container;
-    if (el.requestFullscreen)       el.requestFullscreen();
-    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    else if (el.mozRequestFullScreen)    el.mozRequestFullScreen();
-  });
-
-  // ── Démarrage ───────────────────────────────────────────────────────────
-  if (zoomDisplay) zoomDisplay.textContent = Math.round(currentScale * 100) + '%';
-  loadPDF();
-</script>
 @endsection
+
+@push('scripts')
+  @vite('resources/js/lecteur.js')
+@endpush

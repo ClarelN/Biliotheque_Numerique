@@ -1,16 +1,16 @@
 @extends('layouts.app')
 @section('title', 'Déposer un mémoire')
-@section('page-title', 'Déposer un mémoire')
+@section('entete', 'Déposer un mémoire')
 
 @section('content')
 <div class="max-w-3xl">
 
   @if($errors->any())
   <div class="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4">
-    <p class="text-xs font-bold text-red-500 uppercase tracking-widest mb-2">Veuillez corriger les erreurs suivantes :</p>
+    <p class="text-xs font-bold text-red-700 mb-2">Veuillez corriger les erreurs suivantes :</p>
     <ul class="space-y-1">
       @foreach($errors->all() as $errMsg)
-      <li class="text-xs text-red-500 flex items-start gap-1.5">
+      <li class="text-xs text-red-700 flex items-start gap-1.5">
         <span class="mt-0.5 flex-shrink-0">•</span> {{ $errMsg }}
       </li>
       @endforeach
@@ -45,17 +45,17 @@
 
     {{-- Étape 1 : Informations --}}
     <div id="step-1" class="step-panel">
-      <div class="bg-white border border-blue-50 rounded-2xl p-6 space-y-4">
-        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Informations générales</p>
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <p class="text-xs font-bold text-slate-400 mb-2">Informations générales</p>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Titre du mémoire <span class="text-red-400">*</span></label>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5">Titre du mémoire <span class="text-red-700">*</span></label>
           <input type="text" name="titre" id="titre-input" maxlength="255" value="{{ old('titre') }}"
             placeholder="Entrez le titre complet de votre mémoire"
-            class="w-full bg-[#F7F9FC] border border-blue-100 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-blue-200 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50 transition @error('titre') border-red-300 @enderror" />
+            class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50 transition @error('titre') border-red-300 @enderror" />
           <div class="flex justify-between mt-1">
             @error('titre')
-              <p class="text-xs text-red-400">{{ $message }}</p>
+              <p class="text-xs text-red-700">{{ $message }}</p>
             @else
               <span></span>
             @enderror
@@ -64,7 +64,6 @@
         </div>
 
         @php
-          $cselArrow = '<svg class="csel-arr flex-shrink-0 h-4 w-4 text-slate-400 mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
           $oldFiliere    = old('filiere_id', '');
           $oldEnseignant = old('enseignant_id', '');
           $oldAnnee      = old('annee', '');
@@ -74,93 +73,44 @@
         <div class="grid grid-cols-2 gap-4">
           {{-- Filière --}}
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Filière <span class="text-red-400">*</span></label>
-            <div class="csel relative">
-              <button type="button" class="csel-btn w-full bg-[#F7F9FC] border {{ $errors->has('filiere_id') ? 'border-red-300' : 'border-blue-100' }} rounded-xl px-4 py-3 text-sm text-slate-700 flex items-center justify-between gap-2 text-left outline-none transition">
-                <span class="csel-lbl truncate">{{ $oldFiliere ? ($filieres->firstWhere('id', $oldFiliere)?->nom ?? 'Sélectionner une filière') : 'Sélectionner une filière' }}</span>
-                {!! $cselArrow !!}
-              </button>
-              <div class="csel-panel bg-white border border-blue-100 rounded-xl shadow-lg overflow-hidden max-h-44 overflow-y-auto">
-                <div class="csel-opt py-2 px-4 text-sm text-slate-400 cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors" data-value="">Sélectionner une filière</div>
-                @foreach($filieres as $f)
-                  <div class="csel-opt py-2 px-4 text-sm text-slate-600 cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors {{ $oldFiliere == $f->id ? 'text-blue-500 font-semibold' : '' }}" data-value="{{ $f->id }}">{{ $f->nom }}</div>
-                @endforeach
-              </div>
-              <input type="hidden" name="filiere_id" value="{{ $oldFiliere }}" />
-            </div>
-            @error('filiere_id')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+            <label for="filiere_id" class="block text-xs font-semibold text-slate-400 mb-1.5">Filière <span class="text-red-700">*</span></label>
+            <x-liste name="filiere_id" :options="$filieres->pluck('nom', 'id')" placeholder="Choisir une filière" required />
+            @error('filiere_id')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
           </div>
           {{-- Encadreur --}}
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Encadreur <span class="text-red-400">*</span></label>
-            <div class="csel relative">
-              <button type="button" class="csel-btn w-full bg-[#F7F9FC] border {{ $errors->has('enseignant_id') ? 'border-red-300' : 'border-blue-100' }} rounded-xl px-4 py-3 text-sm text-slate-700 flex items-center justify-between gap-2 text-left outline-none transition">
-                <span class="csel-lbl truncate">
-                  @php $se = $oldEnseignant ? $enseignants->firstWhere('id', $oldEnseignant) : null; @endphp
-                  {{ $se ? $se->user->prenom.' '.$se->user->nom : 'Sélectionner un encadreur' }}
-                </span>
-                {!! $cselArrow !!}
-              </button>
-              <div class="csel-panel bg-white border border-blue-100 rounded-xl shadow-lg overflow-hidden max-h-44 overflow-y-auto">
-                <div class="csel-opt py-2 px-4 text-sm text-slate-400 cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors" data-value="">Sélectionner un encadreur</div>
-                @foreach($enseignants as $e)
-                  <div class="csel-opt py-2 px-4 text-sm text-slate-600 cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors {{ $oldEnseignant == $e->id ? 'text-blue-500 font-semibold' : '' }}" data-value="{{ $e->id }}">{{ $e->user->prenom }} {{ $e->user->nom }}</div>
-                @endforeach
-              </div>
-              <input type="hidden" name="enseignant_id" value="{{ $oldEnseignant }}" />
-            </div>
-            @error('enseignant_id')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+            <label for="enseignant_id" class="block text-xs font-semibold text-slate-400 mb-1.5">Encadreur <span class="text-red-700">*</span></label>
+            <x-liste name="enseignant_id" :options="$enseignants->mapWithKeys(fn ($e) => [$e->id => $e->user->prenom.' '.$e->user->nom])" placeholder="Choisir un encadreur" required />
+            @error('enseignant_id')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           {{-- Année --}}
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Année académique <span class="text-red-400">*</span></label>
-            <div class="csel relative">
-              <button type="button" class="csel-btn w-full bg-[#F7F9FC] border {{ $errors->has('annee') ? 'border-red-300' : 'border-blue-100' }} rounded-xl px-4 py-3 text-sm text-slate-700 flex items-center justify-between gap-2 text-left outline-none transition">
-                <span class="csel-lbl truncate">{{ $oldAnnee ?: 'Sélectionner une année' }}</span>
-                {!! $cselArrow !!}
-              </button>
-              <div class="csel-panel bg-white border border-blue-100 rounded-xl shadow-lg overflow-hidden max-h-44 overflow-y-auto">
-                <div class="csel-opt py-2 px-4 text-sm text-slate-400 cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors" data-value="">Sélectionner une année</div>
-                @for($y = date('Y'); $y >= date('Y') - 10; $y--)
-                  <div class="csel-opt py-2 px-4 text-sm text-slate-600 cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors {{ $oldAnnee == $y ? 'text-blue-500 font-semibold' : '' }}" data-value="{{ $y }}">{{ $y }}</div>
-                @endfor
-              </div>
-              <input type="hidden" name="annee" value="{{ $oldAnnee }}" />
-            </div>
-            @error('annee')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+            <label for="annee" class="block text-xs font-semibold text-slate-400 mb-1.5">Année académique <span class="text-red-700">*</span></label>
+            <x-liste name="annee" :options="collect(range(date('Y'), date('Y') - 10))->mapWithKeys(fn ($a) => [$a => $a])" placeholder="Choisir une année" required />
+            @error('annee')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
           </div>
           {{-- Langue --}}
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Langue <span class="text-red-400">*</span></label>
-            <div class="csel relative">
-              <button type="button" class="csel-btn w-full bg-[#F7F9FC] border {{ $errors->has('langue') ? 'border-red-300' : 'border-blue-100' }} rounded-xl px-4 py-3 text-sm text-slate-700 flex items-center justify-between gap-2 text-left outline-none transition">
-                <span class="csel-lbl truncate">{{ $oldLangue }}</span>
-                {!! $cselArrow !!}
-              </button>
-              <div class="csel-panel bg-white border border-blue-100 rounded-xl shadow-lg overflow-hidden">
-                <div class="csel-opt py-2 px-4 text-sm cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors {{ $oldLangue === 'Français' ? 'text-blue-500 font-semibold' : 'text-slate-600' }}" data-value="Français">Français</div>
-                <div class="csel-opt py-2 px-4 text-sm cursor-pointer hover:bg-blue-50 hover:text-blue-500 transition-colors {{ $oldLangue === 'Anglais' ? 'text-blue-500 font-semibold' : 'text-slate-600' }}" data-value="Anglais">Anglais</div>
-              </div>
-              <input type="hidden" name="langue" value="{{ $oldLangue }}" />
-            </div>
-            @error('langue')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+            <label for="langue" class="block text-xs font-semibold text-slate-400 mb-1.5">Langue <span class="text-red-700">*</span></label>
+            <x-liste name="langue" :options="['Français' => 'Français', 'Anglais' => 'Anglais']" selected="Français" />
+            @error('langue')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Visibilité</label>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5">Visibilité</label>
           <div class="grid grid-cols-2 gap-3">
-            <label class="flex items-center gap-3 bg-[#F7F9FC] border border-blue-100 rounded-xl px-4 py-3 cursor-pointer hover:border-blue-300 transition">
+            <label class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-blue-300 transition">
               <input type="radio" name="visibilite" value="public" {{ old('visibilite','public') === 'public' ? 'checked' : '' }} class="text-blue-400" />
               <div>
                 <p class="text-sm font-semibold text-slate-700">Public</p>
                 <p class="text-xs text-slate-400">Visible par tous</p>
               </div>
             </label>
-            <label class="flex items-center gap-3 bg-[#F7F9FC] border border-blue-100 rounded-xl px-4 py-3 cursor-pointer hover:border-blue-300 transition">
+            <label class="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-blue-300 transition">
               <input type="radio" name="visibilite" value="restreint" {{ old('visibilite') === 'restreint' ? 'checked' : '' }} class="text-blue-400" />
               <div>
                 <p class="text-sm font-semibold text-slate-700">Restreint</p>
@@ -173,7 +123,7 @@
 
       <div class="flex justify-end mt-4">
         <button type="button" onclick="goToStep(2)"
-          class="bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition shadow-sm shadow-blue-100 flex items-center gap-2">
+          class="bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition flex items-center gap-2">
           Suivant
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -184,17 +134,17 @@
 
     {{-- Étape 2 : Contenu --}}
     <div id="step-2" class="step-panel hidden">
-      <div class="bg-white border border-blue-50 rounded-2xl p-6 space-y-4">
-        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Contenu du mémoire</p>
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <p class="text-xs font-bold text-slate-400 mb-2">Contenu du mémoire</p>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Résumé <span class="text-red-400">*</span></label>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5">Résumé <span class="text-red-700">*</span></label>
           <textarea name="resume" id="resume-input" rows="6" maxlength="2000"
             placeholder="Décrivez brièvement votre mémoire (100 à 2000 caractères)..."
-            class="w-full bg-[#F7F9FC] border border-blue-100 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-blue-200 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50 transition resize-none @error('resume') border-red-300 @enderror">{{ old('resume') }}</textarea>
+            class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50 transition resize-none @error('resume') border-red-300 @enderror">{{ old('resume') }}</textarea>
           <div class="flex justify-between mt-1">
             @error('resume')
-              <p class="text-xs text-red-400">{{ $message }}</p>
+              <p class="text-xs text-red-700">{{ $message }}</p>
             @else
               <span></span>
             @enderror
@@ -203,11 +153,11 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Mots-clés <span class="text-red-400">*</span></label>
-          <div class="bg-[#F7F9FC] border border-blue-100 rounded-xl px-4 py-3 flex flex-wrap gap-2 min-h-[52px] focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50 transition" id="tags-container">
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5">Mots-clés <span class="text-red-700">*</span></label>
+          <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap gap-2 min-h-[52px] focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50 transition" id="tags-container">
             <div id="tags-list" class="flex flex-wrap gap-2"></div>
             <input type="text" id="tags-input" placeholder="Ajouter un mot-clé (Entrée)"
-              class="flex-1 min-w-[120px] bg-transparent text-sm text-slate-700 placeholder-blue-200 outline-none" />
+              class="flex-1 min-w-[120px] bg-transparent text-sm text-slate-700 placeholder-slate-400 outline-none" />
           </div>
           <p class="text-xs text-slate-400 mt-1">Minimum 2 mots-clés requis. Appuyez sur Entrée ou virgule pour en ajouter.</p>
           <div id="tags-hidden"></div>
@@ -216,14 +166,14 @@
 
       <div class="flex justify-between mt-4">
         <button type="button" onclick="goToStep(1)"
-          class="border border-blue-100 text-slate-500 hover:bg-blue-50 font-semibold text-sm px-6 py-2.5 rounded-xl transition flex items-center gap-2">
+          class="border border-slate-200 text-slate-500 hover:bg-blue-50 font-semibold text-sm px-6 py-2.5 rounded-xl transition flex items-center gap-2">
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
           </svg>
           Précédent
         </button>
         <button type="button" onclick="goToStep(3)"
-          class="bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition shadow-sm shadow-blue-100 flex items-center gap-2">
+          class="bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition flex items-center gap-2">
           Suivant
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -234,11 +184,11 @@
 
     {{-- Étape 3 : Fichier --}}
     <div id="step-3" class="step-panel hidden">
-      <div class="bg-white border border-blue-50 rounded-2xl p-6 space-y-4">
-        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Fichier PDF</p>
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <p class="text-xs font-bold text-slate-400 mb-2">Fichier PDF</p>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5">Document PDF <span class="text-red-400">*</span></label>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5">Document PDF <span class="text-red-700">*</span></label>
           <div id="drop-zone"
                class="border-2 border-dashed border-blue-200 rounded-2xl p-8 text-center hover:border-blue-400 hover:bg-blue-50/30 transition cursor-pointer @error('fichier_pdf') border-red-300 @enderror"
                onclick="document.getElementById('pdf-input').click()"
@@ -257,7 +207,7 @@
             </div>
             <div id="file-selected" class="hidden">
               <div class="h-12 w-12 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                <svg class="h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg class="h-6 w-6 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
               </div>
@@ -266,10 +216,10 @@
             </div>
           </div>
           <input type="file" name="fichier_pdf" id="pdf-input" accept=".pdf" class="hidden" onchange="handleFileSelect(this)" />
-          @error('fichier_pdf')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+          @error('fichier_pdf')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
         </div>
 
-        <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-4">
+        <div class="bg-blue-50/50 border border-slate-200 rounded-xl p-4">
           <p class="text-xs font-semibold text-slate-600 mb-2">Critères de conformité vérifiés automatiquement :</p>
           <ul class="space-y-1">
             @foreach(['Format PDF valide (20 pts)', 'Présence de contenu textuel (20 pts)', 'Métadonnées complètes (20 pts)', 'Cohérence avec la filière (20 pts)', 'Similarité < 70% (20 pts)'] as $critere)
@@ -287,14 +237,14 @@
 
       <div class="flex justify-between mt-4">
         <button type="button" onclick="goToStep(2)"
-          class="border border-blue-100 text-slate-500 hover:bg-blue-50 font-semibold text-sm px-6 py-2.5 rounded-xl transition flex items-center gap-2">
+          class="border border-slate-200 text-slate-500 hover:bg-blue-50 font-semibold text-sm px-6 py-2.5 rounded-xl transition flex items-center gap-2">
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
           </svg>
           Précédent
         </button>
         <button type="submit" id="submit-btn"
-          class="bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition shadow-sm shadow-blue-100 flex items-center gap-2">
+          class="bg-blue-400 hover:bg-blue-500 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition flex items-center gap-2">
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
           </svg>

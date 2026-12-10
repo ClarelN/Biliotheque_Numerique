@@ -1,13 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Tableau de bord')
-@section('page-title', 'Tableau de bord')
 
 @section('content')
 @php $user = auth()->user(); @endphp
 
 <div class="mb-6">
-  <h1 class="text-xl font-bold text-slate-800">Bonjour, {{ $user->prenom }}</h1>
-  <p class="text-sm text-slate-400 mt-0.5">Administration — Bibliothèque numérique</p>
+  <h1 class="text-3xl font-medium text-slate-900">Bonjour, {{ $user->prenom }}</h1>
+  <p class="text-sm text-slate-500 mt-0.5">{{ Str::ucfirst(now()->translatedFormat('l j F Y')) }}</p>
 </div>
 
 {{-- Stats principales --}}
@@ -15,7 +14,7 @@
   <x-stat-card label="Total mémoires" :value="$stats['total_memoires']" color="blue"
     icon='<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>'
   />
-  <x-stat-card label="En attente" :value="$stats['en_attente']" color="amber"
+  <x-stat-card label="À décider" :value="$stats['a_decider']" color="amber"
     icon='<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>'
   />
   <x-stat-card label="Publiés" :value="$stats['publies']" color="emerald"
@@ -28,9 +27,9 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
   {{-- Validations en attente --}}
-  <div class="lg:col-span-2 bg-white border border-blue-50 rounded-2xl">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-blue-50">
-      <p class="text-sm font-bold text-slate-700">Validations en attente</p>
+  <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+      <p class="text-sm font-bold text-slate-700">Dépôts à décider</p>
       <a href="{{ route('admin.validations.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">Voir tout</a>
     </div>
     @if($memoiresEnAttente->isEmpty())
@@ -40,20 +39,19 @@
         icon='<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
       />
     @else
-      <div class="divide-y divide-blue-50/50">
+      <div class="divide-y divide-slate-100/50">
         @foreach($memoiresEnAttente as $m)
           <div class="flex items-center gap-4 px-6 py-4 hover:bg-amber-50/20 transition">
             <div class="flex-1 min-w-0">
               <p class="text-sm font-semibold text-slate-700 truncate">{{ $m->titre }}</p>
               <p class="text-xs text-slate-400 mt-0.5">
-                {{ $m->etudiant->user->prenom }} {{ $m->etudiant->user->nom }}
-                &mdash; {{ $m->filiere->nom }}
-                &mdash; {{ $m->date_depot->format('d/m/Y') }}
+                {{ $m->etudiant->user->prenom }} {{ $m->etudiant->user->nom }}, {{ $m->filiere->nom }},
+                déposé le {{ $m->date_depot->format('d/m/Y') }}
               </p>
             </div>
             @if($m->conformiteRapport)
               <span class="text-xs font-bold px-2.5 py-1 rounded-lg
-                {{ $m->conformiteRapport->score_total >= 80 ? 'bg-emerald-50 text-emerald-500' : ($m->conformiteRapport->score_total >= 50 ? 'bg-amber-50 text-amber-500' : 'bg-red-50 text-red-400') }}">
+                {{ $m->conformiteRapport->score_total >= 80 ? 'bg-emerald-50 text-emerald-700' : ($m->conformiteRapport->score_total >= 50 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700') }}">
                 {{ $m->conformiteRapport->score_total }}/100
               </span>
             @endif
@@ -61,7 +59,7 @@
           </div>
         @endforeach
       </div>
-      <div class="px-6 py-3 border-t border-blue-50">
+      <div class="px-6 py-3 border-t border-slate-200">
         <a href="{{ route('admin.validations.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
           Voir toutes les validations →
         </a>
@@ -70,8 +68,8 @@
   </div>
 
   {{-- Statistiques rapides --}}
-  <div class="bg-white border border-blue-50 rounded-2xl">
-    <div class="px-6 py-4 border-b border-blue-50">
+  <div class="bg-white border border-slate-200 rounded-2xl">
+    <div class="px-6 py-4 border-b border-slate-200">
       <p class="text-sm font-bold text-slate-700">Répartition par statut</p>
     </div>
     <div class="px-6 py-5 space-y-3">
@@ -104,19 +102,4 @@
   </div>
 </div>
 
-{{-- Raccourcis admin --}}
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-  @foreach([
-    ['route'=>'admin.validations.index', 'label'=>'Validations', 'sub'=>'Traiter les soumissions', 'color'=>'amber'],
-    ['route'=>'admin.utilisateurs', 'label'=>'Utilisateurs', 'sub'=>'Gérer les comptes', 'color'=>'blue'],
-    ['route'=>'admin.filieres', 'label'=>'Filières', 'sub'=>'Gérer les filières', 'color'=>'sky'],
-    ['route'=>'admin.statistiques', 'label'=>'Statistiques', 'sub'=>'Analyses & rapports', 'color'=>'emerald'],
-  ] as $r)
-    <a href="{{ route($r['route']) }}"
-       class="bg-{{ $r['color'] }}-50 hover:bg-{{ $r['color'] }}-100 border border-{{ $r['color'] }}-100 rounded-2xl p-5 transition">
-      <p class="text-sm font-semibold text-slate-700">{{ $r['label'] }}</p>
-      <p class="text-xs text-slate-400 mt-0.5">{{ $r['sub'] }}</p>
-    </a>
-  @endforeach
-</div>
 @endsection

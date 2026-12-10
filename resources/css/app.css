@@ -1,11 +1,201 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/literata';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/*
+ * Identité « reliure » : le bordeaux des dos de thèses reliées, la dorure
+ * des titres frappés, le papier des fiches de catalogue.
+ * Les échelles blue/slate de Tailwind sont redéfinies pour que l'ensemble
+ * des vues hérite de la palette sans réécrire chaque classe.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+
+    --color-blue-50: #fbf4f5;
+    --color-blue-100: #f5e4e8;
+    --color-blue-200: #ebc9d1;
+    --color-blue-300: #b5788a;
+    --color-blue-400: #7a2236;
+    --color-blue-500: #5c1a2b;
+    --color-blue-600: #4a1522;
+    --color-blue-700: #3b111b;
+    --color-blue-800: #2e0d15;
+    --color-blue-900: #210910;
+
+    --color-slate-50: #f6f7f4;
+    --color-slate-100: #ecede9;
+    --color-slate-200: #dcdfd8;
+    --color-slate-300: #a9ada5;
+    --color-slate-400: #6a6f67;
+    --color-slate-500: #5b6058;
+    --color-slate-600: #474b45;
+    --color-slate-700: #33362f;
+    --color-slate-800: #24261f;
+    --color-slate-900: #1a1b16;
+
+    --color-dorure: #a8822f;
+    --color-dorure-clair: #d9c08a;
+    --color-papier: #fbfaf6;
+
+    --radius-lg: 4px;
+    --radius-xl: 5px;
+    --radius-2xl: 7px;
+    --radius-3xl: 9px;
+}
+
+@layer base {
+    html {
+        background-color: var(--color-slate-100);
+        color: var(--color-slate-800);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    .titre {
+        font-family: var(--font-serif);
+        font-optical-sizing: auto;
+        letter-spacing: -0.01em;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-dorure);
+        outline-offset: 2px;
+    }
+
+    select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%235b6058'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1rem;
+        padding-right: 2.25rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* Bandeau de tête : dos de reliure avec filet doré. */
+    .reliure {
+        background-color: var(--color-blue-600);
+        background-image: linear-gradient(
+            to bottom,
+            transparent calc(100% - 4px),
+            var(--color-dorure) calc(100% - 4px),
+            var(--color-dorure) calc(100% - 3px),
+            transparent calc(100% - 3px)
+        );
+        color: #f3e9e1;
+    }
+
+    .reliure a:hover {
+        color: #fff;
+    }
+
+    .nav-lien {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.25rem;
+        font-size: 0.875rem;
+        color: #e5d3cf;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+    }
+
+    .nav-lien[aria-current='page'] {
+        color: #fff;
+        border-bottom-color: var(--color-dorure-clair);
+    }
+
+    /* Fiche de catalogue : carton ligné, trou de tringle, cote en marge. */
+    .fiche {
+        position: relative;
+        background-color: var(--color-papier);
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 27px,
+            #e7e3d8 27px,
+            #e7e3d8 28px
+        );
+        background-position: 0 3.25rem;
+        border: 1px solid #ddd8cb;
+        border-top: 3px solid var(--color-blue-400);
+        border-radius: 2px;
+        box-shadow: 0 1px 0 #d4cfc2;
+    }
+
+    .fiche::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 0.6rem;
+        width: 0.9rem;
+        height: 0.9rem;
+        margin-left: -0.45rem;
+        border-radius: 9999px;
+        background: var(--color-slate-100);
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+    }
+
+    .cote {
+        font-family: var(--font-serif);
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-blue-400);
+        letter-spacing: 0.02em;
+    }
+
+    /* Tampon de statut : encre appliquée légèrement de travers. */
+    .tampon {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.15rem 0.55rem;
+        font-size: 0.75rem;
+        font-weight: 650;
+        border: 1.5px solid currentColor;
+        border-radius: 3px;
+        transform: rotate(-1.5deg);
+        background: transparent;
+        white-space: nowrap;
+    }
+
+    .champ {
+        width: 100%;
+        background-color: #fff;
+        border: 1px solid var(--color-slate-200);
+        border-radius: var(--radius-xl);
+        padding: 0.65rem 0.85rem;
+        font-size: 0.875rem;
+        color: var(--color-slate-800);
+    }
+
+    .champ:focus {
+        outline: none;
+        border-color: var(--color-blue-300);
+        box-shadow: 0 0 0 3px var(--color-blue-50);
+    }
+}
+
+@layer base {
+    input[type='radio'],
+    input[type='checkbox'] {
+        accent-color: var(--color-blue-400);
+    }
 }

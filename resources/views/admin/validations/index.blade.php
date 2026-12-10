@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Validations')
-@section('page-title', 'Validations')
+@section('entete', 'Dépôts à décider')
 
 @section('content')
 <div class="flex items-center justify-between mb-5">
@@ -22,7 +22,7 @@
   <div class="space-y-3">
     @foreach($memoires as $m)
       @php $rapport = $m->conformiteRapport; @endphp
-      <div class="bg-white border border-blue-50 rounded-2xl p-5 hover:border-blue-200 hover:shadow-sm transition">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-200 hover:shadow-sm transition">
         <div class="flex items-start gap-4">
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -51,7 +51,7 @@
                 @foreach($criteres as $c)
                   <div class="text-center">
                     <div class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center text-xs font-bold mb-1
-                      {{ $c['score'] >= $c['max'] ? 'bg-emerald-50 text-emerald-500' : ($c['score'] > 0 ? 'bg-amber-50 text-amber-500' : 'bg-red-50 text-red-400') }}">
+                      {{ $c['score'] >= $c['max'] ? 'bg-emerald-50 text-emerald-700' : ($c['score'] > 0 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700') }}">
                       {{ $c['score'] }}
                     </div>
                     <p class="text-[10px] text-slate-400">{{ $c['label'] }}</p>
@@ -64,17 +64,17 @@
           <div class="flex-shrink-0 flex flex-col items-end gap-2">
             @if($rapport)
               <span class="text-lg font-bold
-                {{ $rapport->score_total >= 80 ? 'text-emerald-500' : ($rapport->score_total >= 50 ? 'text-amber-500' : 'text-red-400') }}">
+                {{ $rapport->score_total >= 80 ? 'text-emerald-700' : ($rapport->score_total >= 50 ? 'text-amber-700' : 'text-red-700') }}">
                 {{ $rapport->score_total }}<span class="text-xs text-slate-400 font-normal">/100</span>
               </span>
             @endif
             <a href="{{ route('admin.validations.lire', $m) }}"
-               class="inline-flex items-center gap-1.5 bg-blue-400 hover:bg-blue-500 text-white font-semibold text-xs px-4 py-2 rounded-xl transition shadow-sm shadow-blue-100">
+               class="inline-flex items-center gap-1.5 bg-blue-400 hover:bg-blue-500 text-white font-semibold text-xs px-4 py-2 rounded-xl transition">
               <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
               Lire le PDF
             </a>
             <a href="{{ route('admin.validations.show', $m) }}"
-               class="border border-blue-100 text-slate-600 hover:bg-blue-50 font-semibold text-xs px-4 py-2 rounded-xl transition text-center">
+               class="border border-slate-200 text-slate-600 hover:bg-blue-50 font-semibold text-xs px-4 py-2 rounded-xl transition text-center">
               Traiter
             </a>
           </div>

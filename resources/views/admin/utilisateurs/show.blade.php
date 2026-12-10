@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', $utilisateur->prenom . ' ' . $utilisateur->nom)
-@section('page-title', 'Profil utilisateur')
+@section('entete', 'Profil utilisateur')
 
 @section('content')
 <div class="max-w-3xl">
@@ -14,7 +14,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
     {{-- Carte identité --}}
-    <div class="bg-white border border-blue-50 rounded-2xl p-6 flex flex-col items-center text-center">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center">
       <div class="h-20 w-20 bg-blue-400 rounded-2xl flex items-center justify-center mb-4">
         <span class="text-2xl font-bold text-white">{{ strtoupper(substr($utilisateur->prenom,0,1).substr($utilisateur->nom,0,1)) }}</span>
       </div>
@@ -29,31 +29,31 @@
       </span>
       <div class="w-full space-y-2 text-left">
         @if($utilisateur->etudiant)
-          <div class="flex items-center justify-between bg-[#F7F9FC] rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2">
             <span class="text-xs text-slate-400">Filière</span>
             <span class="text-xs font-semibold text-slate-700">{{ $utilisateur->etudiant->filiere->nom }}</span>
           </div>
-          <div class="flex items-center justify-between bg-[#F7F9FC] rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2">
             <span class="text-xs text-slate-400">Matricule</span>
             <span class="text-xs font-semibold text-slate-700">{{ $utilisateur->etudiant->matricule }}</span>
           </div>
-          <div class="flex items-center justify-between bg-[#F7F9FC] rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2">
             <span class="text-xs text-slate-400">Mémoires</span>
             <span class="text-xs font-semibold text-slate-700">{{ $utilisateur->etudiant->memoires->count() }}</span>
           </div>
         @elseif($utilisateur->enseignant)
           @if($utilisateur->enseignant->grade)
-            <div class="flex items-center justify-between bg-[#F7F9FC] rounded-xl px-3 py-2">
+            <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2">
               <span class="text-xs text-slate-400">Grade</span>
               <span class="text-xs font-semibold text-slate-700">{{ $utilisateur->enseignant->grade }}</span>
             </div>
           @endif
-          <div class="flex items-center justify-between bg-[#F7F9FC] rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2">
             <span class="text-xs text-slate-400">Encadrements</span>
             <span class="text-xs font-semibold text-slate-700">{{ $utilisateur->enseignant->memoires->count() }}</span>
           </div>
         @endif
-        <div class="flex items-center justify-between bg-[#F7F9FC] rounded-xl px-3 py-2">
+        <div class="flex items-center justify-between bg-white rounded-xl px-3 py-2">
           <span class="text-xs text-slate-400">Inscrit le</span>
           <span class="text-xs font-semibold text-slate-700">{{ $utilisateur->created_at->format('d/m/Y') }}</span>
         </div>
@@ -65,11 +65,11 @@
 
       {{-- Mémoires (si étudiant) --}}
       @if($utilisateur->etudiant && $utilisateur->etudiant->memoires->isNotEmpty())
-        <div class="bg-white border border-blue-50 rounded-2xl">
-          <div class="px-6 py-4 border-b border-blue-50">
+        <div class="bg-white border border-slate-200 rounded-2xl">
+          <div class="px-6 py-4 border-b border-slate-200">
             <p class="text-sm font-bold text-slate-700">Mémoires déposés</p>
           </div>
-          <div class="divide-y divide-blue-50/50">
+          <div class="divide-y divide-slate-100/50">
             @foreach($utilisateur->etudiant->memoires->take(5) as $m)
               <div class="flex items-center gap-4 px-6 py-3.5">
                 <div class="flex-1 min-w-0">
@@ -85,15 +85,15 @@
       @endif
 
       {{-- Actions compte --}}
-      <div class="bg-white border border-blue-50 rounded-2xl p-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6">
         <p class="text-sm font-bold text-slate-700 mb-4">Actions sur le compte</p>
         <div class="space-y-2">
           @if($utilisateur->id !== auth()->id())
             <form method="POST" action="{{ route('admin.utilisateurs.toggle', $utilisateur) }}">
               @csrf
               <button type="submit"
-                class="w-full flex items-center gap-3 bg-[#F7F9FC] hover:bg-amber-50 border border-blue-100 rounded-xl px-4 py-3 text-sm text-slate-600 font-medium transition">
-                <svg class="h-4 w-4 text-amber-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                class="w-full flex items-center gap-3 bg-white hover:bg-amber-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-600 font-medium transition">
+                <svg class="h-4 w-4 text-amber-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
                 </svg>
                 Activer / Désactiver le compte

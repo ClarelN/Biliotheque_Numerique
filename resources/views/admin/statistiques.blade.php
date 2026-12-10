@@ -1,10 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Statistiques')
-@section('page-title', 'Statistiques')
 
 @section('content')
-{{-- Stats rapides --}}
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+<h1 class="mb-6 text-3xl font-medium text-slate-900">Statistiques</h1>
+<div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
   <x-stat-card label="Total mémoires" :value="$stats['total']" color="blue"
     icon='<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>'
   />
@@ -19,128 +18,57 @@
   />
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-  {{-- Dépôts par mois --}}
-  <div class="bg-white border border-blue-50 rounded-2xl p-6">
-    <p class="text-sm font-bold text-slate-700 mb-4">Dépôts par mois (12 derniers mois)</p>
-    <canvas id="chartDepots" height="220"></canvas>
-  </div>
+@php
+  $graphiques = [
+    ['depots', 'Dépôts par mois', 'Les douze derniers mois, mois en cours compris.', $depotsParMois, 'verticale'],
+    ['filieres', 'Mémoires par filière', 'Tous statuts confondus.', $parFiliere, 'horizontale'],
+    ['statuts', 'Où en sont les dépôts', 'Répartition par étape du circuit de validation.', $parStatut, 'horizontale'],
+  ];
+@endphp
 
-  {{-- Répartition par filière --}}
-  <div class="bg-white border border-blue-50 rounded-2xl p-6">
-    <p class="text-sm font-bold text-slate-700 mb-4">Répartition par filière</p>
-    <canvas id="chartFilieres" height="220"></canvas>
-  </div>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-  {{-- Répartition par statut --}}
-  <div class="bg-white border border-blue-50 rounded-2xl p-6">
-    <p class="text-sm font-bold text-slate-700 mb-4">Répartition par statut</p>
-    <canvas id="chartStatuts" height="220"></canvas>
-  </div>
-
-  {{-- Top mots-clés --}}
-  <div class="bg-white border border-blue-50 rounded-2xl p-6">
-    <p class="text-sm font-bold text-slate-700 mb-4">Mots-clés les plus fréquents</p>
-    @if(isset($topMotsCles) && $topMotsCles->isNotEmpty())
-      <div class="space-y-2">
-        @foreach($topMotsCles->take(10) as $mc)
-          <div class="flex items-center gap-3">
-            <span class="text-xs text-slate-600 w-36 truncate">{{ $mc->libelle }}</span>
-            <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-blue-400 rounded-full" style="width: {{ $topMotsCles->max('memoires_count') > 0 ? round(($mc->memoires_count / $topMotsCles->max('memoires_count')) * 100) : 0 }}%"></div>
-            </div>
-            <span class="text-xs font-semibold text-slate-500 w-6 text-right">{{ $mc->memoires_count }}</span>
-          </div>
-        @endforeach
+<div class="grid gap-6 lg:grid-cols-2">
+  @foreach($graphiques as [$cle, $titre, $aide, $donnees, $orientation])
+    <section class="border border-slate-200 bg-white p-5" aria-labelledby="graphique-{{ $cle }}">
+      <h2 id="graphique-{{ $cle }}" class="text-lg font-medium text-slate-900">{{ $titre }}</h2>
+      <p class="text-sm text-slate-500">{{ $aide }}</p>
+      <div class="relative mt-4 h-64">
+        <canvas data-graphique='@json($donnees)' data-orientation="{{ $orientation }}" role="img"
+          aria-label="{{ $titre }} : {{ collect($donnees)->map(fn ($l) => $l['label'].' '.$l['count'])->join(', ') }}"></canvas>
       </div>
+      <details class="mt-3 text-sm">
+        <summary class="cursor-pointer text-slate-600">Voir les chiffres</summary>
+        <table class="mt-2 w-full text-left">
+          <tbody class="divide-y divide-slate-100">
+            @foreach($donnees as $ligne)
+              <tr><th scope="row" class="py-1 font-normal text-slate-600">{{ $ligne['label'] }}</th><td class="py-1 text-right tabular-nums">{{ $ligne['count'] }}</td></tr>
+            @endforeach
+          </tbody>
+        </table>
+      </details>
+    </section>
+  @endforeach
+
+  <section class="border border-slate-200 bg-white p-5" aria-labelledby="graphique-mots-cles">
+    <h2 id="graphique-mots-cles" class="text-lg font-medium text-slate-900">Mots-clés les plus cités</h2>
+    <p class="text-sm text-slate-500">Nombre de mémoires indexés sous chaque mot-clé.</p>
+    @if($topMotsCles->isNotEmpty())
+      @php $maximum = $topMotsCles->max('memoires_count'); @endphp
+      <ol class="mt-4 space-y-2.5">
+        @foreach($topMotsCles as $mc)
+          <li class="grid grid-cols-[9rem_1fr_2rem] items-center gap-3 text-sm">
+            <span class="truncate text-slate-700">{{ $mc->libelle }}</span>
+            <span class="h-2 bg-slate-100"><span class="block h-full rounded-r bg-[#9e2f48]" style="width: {{ round($mc->memoires_count / $maximum * 100) }}%"></span></span>
+            <span class="text-right tabular-nums text-slate-600">{{ $mc->memoires_count }}</span>
+          </li>
+        @endforeach
+      </ol>
     @else
-      <p class="text-sm text-slate-400 text-center py-8">Aucune donnée disponible.</p>
+      <p class="mt-6 text-sm text-slate-500">Aucun mot-clé n'est encore rattaché à un mémoire.</p>
     @endif
-  </div>
+  </section>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>
-const palette = {
-  blue:    '#60a5fa',
-  emerald: '#34d399',
-  amber:   '#fbbf24',
-  red:     '#f87171',
-  sky:     '#38bdf8',
-  slate:   '#94a3b8',
-};
-
-// Dépôts par mois
-const depotsData = @json($depotsParMois ?? []);
-new Chart(document.getElementById('chartDepots'), {
-  type: 'bar',
-  data: {
-    labels: depotsData.map(d => d.mois),
-    datasets: [{
-      label: 'Dépôts',
-      data: depotsData.map(d => d.total),
-      backgroundColor: palette.blue + '55',
-      borderColor: palette.blue,
-      borderWidth: 1.5,
-      borderRadius: 6,
-    }]
-  },
-  options: {
-    responsive: true,
-    plugins: { legend: { display: false } },
-    scales: {
-      y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
-      x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } }
-    }
-  }
-});
-
-// Par filière
-const filieresData = @json($parFiliere ?? []);
-new Chart(document.getElementById('chartFilieres'), {
-  type: 'doughnut',
-  data: {
-    labels: filieresData.map(f => f.nom),
-    datasets: [{
-      data: filieresData.map(f => f.total),
-      backgroundColor: [palette.blue, palette.emerald, palette.amber, palette.sky, palette.red, palette.slate, '#a78bfa', '#fb923c'],
-      borderWidth: 0,
-      hoverOffset: 4,
-    }]
-  },
-  options: {
-    responsive: true,
-    plugins: {
-      legend: { position: 'right', labels: { font: { size: 11 }, color: '#64748b', padding: 12 } }
-    }
-  }
-});
-
-// Par statut
-const statutsData = @json($parStatut ?? []);
-new Chart(document.getElementById('chartStatuts'), {
-  type: 'bar',
-  data: {
-    labels: statutsData.map(s => s.statut),
-    datasets: [{
-      data: statutsData.map(s => s.total),
-      backgroundColor: [palette.amber + '88', palette.sky + '88', palette.emerald + '88', palette.red + '88'],
-      borderColor:     [palette.amber, palette.sky, palette.emerald, palette.red],
-      borderWidth: 1.5,
-      borderRadius: 6,
-    }]
-  },
-  options: {
-    responsive: true,
-    indexAxis: 'y',
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
-      y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } }
-    }
-  }
-});
-</script>
 @endsection
+
+@push('scripts')
+  @vite('resources/js/statistiques.js')
+@endpush

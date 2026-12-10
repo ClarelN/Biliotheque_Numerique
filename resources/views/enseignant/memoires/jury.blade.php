@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Participations jury')
-@section('page-title', 'Participations jury')
+@section('entete', 'Participations jury')
 
 @section('content')
 <p class="text-sm text-slate-500 mb-5">
@@ -20,7 +20,7 @@
         $pivot = $m->jury->where('id', auth()->user()->enseignant->id)->first()?->pivot;
         $role = $pivot?->role_jury ?? 'membre';
       @endphp
-      <div class="bg-white border border-blue-50 rounded-2xl p-5 hover:border-blue-200 hover:shadow-sm transition">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-200 hover:shadow-sm transition">
         <div class="flex items-start gap-4">
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -52,7 +52,7 @@
               Lire
             </a>
             <a href="{{ route('enseignant.memoires.show', $m) }}"
-               class="border border-blue-100 text-slate-500 hover:bg-blue-50 font-medium text-xs px-4 py-2 rounded-xl transition text-center">
+               class="border border-slate-200 text-slate-500 hover:bg-blue-50 font-medium text-xs px-4 py-2 rounded-xl transition text-center">
               Consulter
             </a>
           </div>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Mémoires encadrés')
-@section('page-title', 'Mémoires encadrés')
+@section('entete', 'Mémoires encadrés')
 
 @section('content')
 <div class="flex items-center justify-between mb-5">
@@ -17,7 +17,7 @@
   @endphp
   @foreach($statuts as $val => $label)
     <a href="{{ route('enseignant.encadres', array_merge(request()->query(), ['statut' => $val])) }}"
-       class="text-xs font-semibold px-3.5 py-2 rounded-xl transition {{ $current === $val ? 'bg-blue-400 text-white shadow-sm shadow-blue-100' : 'bg-white border border-blue-100 text-slate-500 hover:bg-blue-50' }}">
+       class="text-xs font-semibold px-3.5 py-2 rounded-xl transition {{ $current === $val ? 'bg-blue-400 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:bg-blue-50' }}">
       {{ $label }}
     </a>
   @endforeach
@@ -30,19 +30,19 @@
     icon='<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>'
   />
 @else
-  <div class="bg-white border border-blue-50 rounded-2xl overflow-hidden">
+  <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
     <table class="w-full">
       <thead>
-        <tr class="border-b border-blue-50 bg-[#F7F9FC]">
-          <th class="text-left px-6 py-3 text-xs font-bold uppercase tracking-widest text-slate-400">Mémoire</th>
-          <th class="text-left px-4 py-3 text-xs font-bold uppercase tracking-widest text-slate-400">Étudiant</th>
-          <th class="text-left px-4 py-3 text-xs font-bold uppercase tracking-widest text-slate-400">Filière</th>
-          <th class="text-left px-4 py-3 text-xs font-bold uppercase tracking-widest text-slate-400">Dépôt</th>
-          <th class="text-left px-4 py-3 text-xs font-bold uppercase tracking-widest text-slate-400">Statut</th>
+        <tr class="border-b border-slate-200 bg-white">
+          <th class="text-left px-6 py-3 text-xs font-bold text-slate-400">Mémoire</th>
+          <th class="text-left px-4 py-3 text-xs font-bold text-slate-400">Étudiant</th>
+          <th class="text-left px-4 py-3 text-xs font-bold text-slate-400">Filière</th>
+          <th class="text-left px-4 py-3 text-xs font-bold text-slate-400">Dépôt</th>
+          <th class="text-left px-4 py-3 text-xs font-bold text-slate-400">Statut</th>
           <th class="px-4 py-3"></th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-blue-50/50">
+      <tbody class="divide-y divide-slate-100/50">
         @foreach($memoires as $m)
           <tr class="hover:bg-blue-50/20 transition">
             <td class="px-6 py-4">
