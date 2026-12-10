@@ -17,7 +17,7 @@ class ValidationController extends Controller
 {
     public function index()
     {
-        $memoires = Memoire::enAttente()
+        $memoires = Memoire::aDecider()
             ->with(['conformiteRapport', 'etudiant.user', 'filiere', 'encadreur.user', 'versions'])
             ->orderBy('date_depot')
             ->paginate(15);
@@ -27,7 +27,7 @@ class ValidationController extends Controller
 
     public function show(Memoire $memoire)
     {
-        if ($memoire->statut !== Memoire::STATUT_EN_ATTENTE) {
+        if (!$memoire->estADecider()) {
             return redirect()->route('admin.validations.index')
                 ->with('info', 'Ce mémoire n\'est plus en attente de décision.');
         }
@@ -42,7 +42,7 @@ class ValidationController extends Controller
 
     public function decider(ValiderMemoireRequest $request, Memoire $memoire)
     {
-        if ($memoire->statut !== Memoire::STATUT_EN_ATTENTE) {
+        if (!$memoire->estADecider()) {
             return redirect()->route('admin.validations.index')
                 ->with('error', 'Ce mémoire n\'est plus en attente.');
         }

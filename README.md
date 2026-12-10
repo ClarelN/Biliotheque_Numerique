@@ -1,59 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BibNum, bibliothèque numérique des mémoires
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application Laravel de dépôt, de validation et de consultation des mémoires de fin d'études d'un établissement.
 
-## About Laravel
+- **Étudiants** : dépôt du mémoire en PDF, nouvelles versions après correction, suivi du statut.
+- **Enseignants** : suivi des mémoires encadrés et des jurys auxquels ils participent.
+- **Administration** : file des dépôts à décider, publication ou rejet, gestion des comptes et des filières, statistiques.
+- **Public** : catalogue en ligne avec recherche plein texte, filtres, lecteur PDF intégré et export de la référence (APA, BibTeX).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Circuit d'un dépôt
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. L'étudiant dépose son PDF. Le fichier est refusé s'il est invalide ou s'il ne contient pas de texte (scan sans OCR).
+2. Une tâche de fond note la conformité sur 100 : validité du PDF, texte, métadonnées, cohérence de la filière, similarité avec les titres existants.
+   - 80 et plus : **pré-validé** ;
+   - de 50 à 79 : **en attente**, avec examen attentif par l'administration ;
+   - moins de 50 : **rejeté** automatiquement.
+3. Les dépôts pré-validés et en attente arrivent dans la file « Dépôts à décider ». L'administration publie ou rejette, avec commentaire.
+4. Un mémoire publié apparaît dans le catalogue selon sa visibilité :
+   - public : tout le monde ;
+   - restreint : membres connectés ;
+   - privé : auteur, encadreur, jury et administration.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Chaque mémoire reçoit une cote de rangement, par exemple `MEM GL 2024/007` : sigle de la filière, année, numéro.
 
-## Learning Laravel
+## Installation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Prérequis : PHP 8.2 ou plus, Composer, Node 20 ou plus.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan scout:import "App\Models\Memoire"
+npm run build
+php artisan serve
+```
 
-## Laravel Sponsors
+En environnement `local`, le seeder ajoute des mémoires de démonstration. Comptes créés :
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Rôle           | E-mail                  | Mot de passe     |
+|----------------|-------------------------|------------------|
+| Administration | admin@bibnum.com        | `Admin@1234`     |
+| Enseignant     | enseignant@bibnum.com   | `Enseignant@1234`|
+| Étudiant       | etudiant@bibnum.com     | `Etudiant@1234`  |
 
-### Premium Partners
+Les vérifications de conformité et les notifications passent par la file `database`. En développement :
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+php artisan queue:work
+```
 
-## Contributing
+En production, le planificateur (`php artisan schedule:run` toutes les minutes) traite la file. Il relance aussi chaque nuit les dépôts restés sans rapport et envoie le rapport hebdomadaire.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Développement
 
-## Code of Conduct
+```bash
+npm run dev          # Vite avec rechargement à chaud
+php artisan test     # tests (SQLite en mémoire, moteur de recherche « collection »)
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Interface :
+- **Rendu** : Blade et Tailwind CSS 4 ; tous les fichiers sont servis par Vite, sans CDN.
+- **Polices** : Literata pour les titres, Public Sans pour le texte.
+- **Lecteur PDF** : `resources/js/lecteur.js`, basé sur pdf.js ; les pages sont rendues à l'approche de l'écran.
+- **Graphiques des statistiques** : `resources/js/statistiques.js`, basé sur Chart.js.
 
-## Security Vulnerabilities
+## API
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Les routes `/api/*` reprennent les fonctions principales avec une authentification JWT (`/api/auth/login`, puis l'en-tête `Authorization: Bearer <jeton>`).

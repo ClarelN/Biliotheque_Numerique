@@ -10,9 +10,11 @@ use App\Models\Enseignant;
 use App\Models\Filiere;
 use App\Models\Memoire;
 use App\Models\MotCle;
+use App\Models\User;
 use App\Models\Version;
 use App\Notifications\NouvelleVersionNotification;
 use App\Services\PdfService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -33,7 +35,7 @@ class MemoireController extends Controller
 
     public function create()
     {
-        $enseignants = Enseignant::with('user')->get();
+        $enseignants = Enseignant::with('user')->get()->sortBy(fn (Enseignant $e) => $e->user->nom);
         $filieres    = Filiere::orderBy('nom')->get();
 
         return view('etudiant.memoires.create', compact('enseignants', 'filieres'));
@@ -43,11 +45,8 @@ class MemoireController extends Controller
     {
         $fichier = $request->file('fichier_pdf');
 
-        if (!$pdfService->estValide($fichier)) {
-            return back()->withErrors(['fichier_pdf' => 'Le fichier PDF est corrompu ou invalide.'])->withInput();
-        }
-        if (!$pdfService->contientDuTexte($fichier)) {
-            return back()->withErrors(['fichier_pdf' => 'Le PDF ne contient pas de texte sélectionnable (document scanné sans OCR).'])->withInput();
+        if ($erreur = $this->controlerPdf($fichier, $pdfService)) {
+            return back()->withErrors(['fichier_pdf' => $erreur])->withInput();
         }
 
         $cheminPdf = $pdfService->stocker($fichier, $request->titre);
@@ -113,7 +112,12 @@ class MemoireController extends Controller
             return back()->withErrors(['fichier_pdf' => 'Un mémoire publié ne peut pas être modifié.']);
         }
 
-        $fichier   = $request->file('fichier_pdf');
+        $fichier = $request->file('fichier_pdf');
+
+        if ($erreur = $this->controlerPdf($fichier, $pdfService)) {
+            return back()->withErrors(['fichier_pdf' => $erreur])->withInput();
+        }
+
         $cheminPdf = $pdfService->stocker($fichier, $memoire->titre);
 
         DB::transaction(function () use ($request, $memoire, $cheminPdf) {
@@ -132,7 +136,7 @@ class MemoireController extends Controller
                 'statut'      => Memoire::STATUT_EN_ATTENTE,
             ]);
 
-            $admins = \App\Models\User::where('role', 'administrateur')->get();
+            $admins = User::where('role', 'administrateur')->get();
             foreach ($admins as $admin) {
                 $admin->notify(new NouvelleVersionNotification($memoire, $version));
             }
@@ -170,5 +174,22 @@ class MemoireController extends Controller
             $memoire->fichier_pdf,
             Str::slug($memoire->titre) . '.pdf'
         );
+    }
+
+    /**
+     * Contrôles appliqués à tout PDF déposé, premier dépôt comme nouvelle
+     * version. Retourne le message d'erreur, ou null si le fichier convient.
+     */
+    private function controlerPdf(UploadedFile $fichier, PdfService $pdfService): ?string
+    {
+        if (!$pdfService->estValide($fichier)) {
+            return 'Le fichier PDF est corrompu ou invalide.';
+        }
+
+        if (!$pdfService->contientDuTexte($fichier)) {
+            return 'Le PDF ne contient pas de texte sélectionnable (document scanné sans OCR).';
+        }
+
+        return null;
     }
 }

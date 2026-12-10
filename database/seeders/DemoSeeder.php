@@ -19,8 +19,7 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        // ── Fake PDF dans storage/app/memoires ──────────────────────────────
-        Storage::disk('memoires')->put('demo_memoire.pdf', '%PDF-1.4 demo content for testing');
+        Storage::disk('memoires')->put('demo_memoire.pdf', $this->pdfDeDemonstration());
 
         $filieres = Filiere::all()->keyBy('nom');
 
@@ -276,5 +275,54 @@ class DemoSeeder extends Seeder
             'created_at'      => $at ?? now()->subMinutes(rand(5, 1440)),
             'updated_at'      => now(),
         ]);
+    }
+
+    /**
+     * PDF minimal mais conforme (texte sélectionnable, table xref exacte),
+     * pour que la lecture en ligne et la vérification de conformité
+     * fonctionnent sur les données de démonstration.
+     */
+    private function pdfDeDemonstration(): string
+    {
+        $pages = [
+            ['Memoire de demonstration', 'Bibliotheque numerique BibNum', '', 'Ce document sert aux donnees de demonstration.'],
+            ['Introduction', '', 'La gestion des memoires academiques souffre de la dispersion', 'des fichiers et de l\'absence de circuit de validation.'],
+            ['Conclusion', '', 'Un depot unique, verifie et indexe facilite la consultation', 'des travaux par les promotions suivantes.'],
+        ];
+
+        $objets = [
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+        $kids = [];
+        $numero = 4;
+        foreach ($pages as $lignes) {
+            $flux = "BT /F1 18 Tf 72 760 Td 22 TL\n";
+            foreach ($lignes as $ligne) {
+                $flux .= '(' . addcslashes($ligne, '()\\') . ") '\n";
+            }
+            $flux .= 'ET';
+            $objets[$numero] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '
+                . '/Resources << /Font << /F1 3 0 R >> >> /Contents ' . ($numero + 1) . ' 0 R >>';
+            $objets[$numero + 1] = '<< /Length ' . strlen($flux) . " >>\nstream\n$flux\nendstream";
+            $kids[] = "$numero 0 R";
+            $numero += 2;
+        }
+        $objets[2] = '<< /Type /Pages /Kids [' . implode(' ', $kids) . '] /Count ' . count($kids) . ' >>';
+        ksort($objets);
+
+        $pdf = "%PDF-1.4\n";
+        $positions = [];
+        foreach ($objets as $id => $contenu) {
+            $positions[$id] = strlen($pdf);
+            $pdf .= "$id 0 obj\n$contenu\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= 'xref' . "\n0 " . (count($objets) + 1) . "\n0000000000 65535 f \n";
+        foreach ($positions as $position) {
+            $pdf .= sprintf("%010d 00000 n \n", $position);
+        }
+
+        return $pdf . 'trailer' . "\n<< /Size " . (count($objets) + 1) . " /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n";
     }
 }

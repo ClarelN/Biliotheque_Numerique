@@ -12,5 +12,10 @@ class DatabaseSeeder extends Seeder
             FiliereSeeder::class,
             UserSeeder::class,
         ]);
+
+        // Mémoires, jurys et rapports de démonstration : jamais en production.
+        if (app()->environment('local', 'testing')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

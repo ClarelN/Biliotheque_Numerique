@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
 
@@ -42,6 +43,19 @@ class Memoire extends Model
             'date_depot'      => 'date',
             'date_validation' => 'date',
         ];
+    }
+
+    /**
+     * Cote de rangement affichée sur les fiches, ex. « MEM GL 2024/007 ».
+     */
+    protected function cote(): Attribute
+    {
+        return Attribute::get(fn (): string => sprintf(
+            'MEM %s %s/%03d',
+            $this->filiere?->sigle ?? 'GEN',
+            $this->annee,
+            $this->id,
+        ));
     }
 
     public function etudiant()
@@ -99,6 +113,20 @@ class Memoire extends Model
     public function scopeEnAttente($query)
     {
         return $query->where('statut', self::STATUT_EN_ATTENTE);
+    }
+
+    /**
+     * Dépôts qui attendent la décision de l'administration : ceux que la
+     * vérification automatique a pré-validés et ceux qu'elle lui a renvoyés.
+     */
+    public function scopeADecider($query)
+    {
+        return $query->whereIn('statut', [self::STATUT_EN_ATTENTE, self::STATUT_PRE_VALIDE]);
+    }
+
+    public function estADecider(): bool
+    {
+        return in_array($this->statut, [self::STATUT_EN_ATTENTE, self::STATUT_PRE_VALIDE], true);
     }
 
     public function scopePreValide($query)

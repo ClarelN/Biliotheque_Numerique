@@ -19,8 +19,17 @@ class SearchController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'query'         => 'nullable|string|max:200',
+            'filiere_id'    => 'nullable|integer',
+            'annee'         => 'nullable|integer',
+            'enseignant_id' => 'nullable|integer',
+            'langue'        => 'nullable|string|max:50',
+            'mot_cle'       => 'nullable|string|max:100',
+        ]);
+
         $user    = auth()->user();
-        $query   = $request->get('query');
+        $query   = trim((string) $request->get('query')) ?: null;
         $builder = Memoire::with(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles'])
             ->publie()
             ->visiblePar($user);
@@ -31,10 +40,10 @@ class SearchController extends Controller
         }
 
         if ($request->filled('filiere_id')) {
-            $builder->deFiliere($request->filiere_id);
+            $builder->deFiliere($request->integer('filiere_id'));
         }
         if ($request->filled('annee')) {
-            $builder->deAnnee($request->annee);
+            $builder->deAnnee($request->integer('annee'));
         }
         if ($request->filled('enseignant_id')) {
             $builder->where('enseignant_id', $request->enseignant_id);
@@ -48,7 +57,10 @@ class SearchController extends Controller
 
         $memoires   = $builder->paginate(12)->withQueryString();
         $filieres   = Filiere::orderBy('nom')->get();
-        $enseignants = Enseignant::with('user')->get();
+        $enseignants = Enseignant::with('user')
+            ->whereHas('memoires', fn ($q) => $q->publie())
+            ->get()
+            ->sortBy(fn (Enseignant $e) => $e->user->nom);
         $annees     = Memoire::publie()->distinct()->orderByDesc('annee')->pluck('annee');
         $langues    = Memoire::publie()->distinct()->orderBy('langue')->pluck('langue');
         $motsCles   = MotCle::orderBy('libelle')->get();
@@ -66,27 +78,16 @@ class SearchController extends Controller
             abort(404);
         }
 
-        if ($memoire->visibilite === Memoire::VISIBILITE_PRIVE) {
-            if (!$user) {
-                abort(403);
-            }
-            $estAuteur    = $user->isEtudiant() && $memoire->etudiant->user_id === $user->id;
-            $estEncadreur = $user->isEnseignant() && $memoire->enseignant_id === $user->enseignant?->id;
-            if (!$estAuteur && !$estEncadreur && !$user->isAdministrateur()) {
-                abort(403);
-            }
-        }
-
-        if ($memoire->visibilite === Memoire::VISIBILITE_RESTREINT && !$user) {
-            abort(403, 'Accès réservé aux membres connectés.');
-        }
+        PdfAccessHelper::verifier($memoire, $user);
 
         $memoire->load([
             'etudiant.user', 'encadreur.user', 'filiere',
             'motsCles', 'versions', 'validation', 'jury.user',
         ]);
 
-        $similaires = Memoire::publie()
+        $similaires = Memoire::with(['etudiant.user', 'filiere'])
+            ->publie()
+            ->visiblePar($user)
             ->where('id', '!=', $memoire->id)
             ->where(function ($q) use ($memoire) {
                 $q->where('filiere_id', $memoire->filiere_id)
@@ -104,7 +105,7 @@ class SearchController extends Controller
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,
-            \Illuminate\Support\Str::slug($memoire->titre) . '.pdf'
+            Str::slug($memoire->titre) . '.pdf'
         );
     }
 
@@ -150,24 +151,17 @@ class SearchController extends Controller
         return view('memoires.lire', compact('memoire', 'streamUrl'));
     }
 
+    /**
+     * Téléchargement et export suivent les mêmes règles que la lecture en
+     * ligne (auteur, encadreur, jury, administration), avec en plus
+     * l'obligation d'être connecté.
+     */
     private function verifierAccesTelecharger(Memoire $memoire): void
     {
         if (!auth()->check()) {
             abort(401);
         }
 
-        if ($memoire->statut !== Memoire::STATUT_PUBLIE) {
-            abort(404);
-        }
-
-        $user = auth()->user();
-
-        if ($memoire->visibilite === Memoire::VISIBILITE_PRIVE) {
-            $estAuteur    = $user->isEtudiant() && $memoire->etudiant->user_id === $user->id;
-            $estEncadreur = $user->isEnseignant() && $memoire->enseignant_id === $user->enseignant?->id;
-            if (!$estAuteur && !$estEncadreur && !$user->isAdministrateur()) {
-                abort(403);
-            }
-        }
+        PdfAccessHelper::verifier($memoire, auth()->user());
     }
 }

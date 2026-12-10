@@ -29,7 +29,9 @@ class DashboardController extends Controller
             'total_utilisateurs' => $totalUtilisateurs,
         ];
 
-        $memoiresEnAttente = Memoire::where('statut', Memoire::STATUT_EN_ATTENTE)
+        $stats['a_decider'] = $enAttente + $preValides;
+
+        $memoiresEnAttente = Memoire::aDecider()
             ->with(['etudiant.user', 'filiere', 'encadreur.user', 'conformiteRapport'])
             ->orderBy('date_depot')
             ->limit(5)
