@@ -16,13 +16,12 @@ class RapportHebdomadaireMail extends Mailable
     public function __construct(
         public array $stats,
         public User $admin
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Rapport hebdomadaire GED — ' . now()->format('d/m/Y'),
+            subject: 'Rapport hebdomadaire GED — '.now()->format('d/m/Y'),
         );
     }
 

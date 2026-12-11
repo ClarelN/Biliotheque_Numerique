@@ -14,7 +14,7 @@ class StoreFiliereRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nom'         => ['required', 'string', 'max:100', 'unique:filieres,nom'],
+            'nom' => ['required', 'string', 'max:100', 'unique:filieres,nom'],
             'description' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -23,8 +23,8 @@ class StoreFiliereRequest extends FormRequest
     {
         return [
             'nom.required' => 'Le nom de la filière est obligatoire.',
-            'nom.max'      => 'Le nom ne doit pas dépasser 100 caractères.',
-            'nom.unique'   => 'Cette filière existe déjà.',
+            'nom.max' => 'Le nom ne doit pas dépasser 100 caractères.',
+            'nom.unique' => 'Cette filière existe déjà.',
         ];
     }
 }

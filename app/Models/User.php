@@ -30,7 +30,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
+            'password' => 'hashed',
         ];
     }
 
@@ -42,8 +42,8 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims(): array
     {
         return [
-            'role'   => $this->role,
-            'nom'    => $this->nom,
+            'role' => $this->role,
+            'nom' => $this->nom,
             'prenom' => $this->prenom,
         ];
     }

@@ -11,9 +11,7 @@ class MemoireValideNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public Memoire $memoire)
-    {
-    }
+    public function __construct(public Memoire $memoire) {}
 
     public function via(object $notifiable): array
     {
@@ -24,19 +22,19 @@ class MemoireValideNotification extends Notification
     {
         return (new MailMessage)
             ->subject('Votre mémoire a été approuvé par l\'administration')
-            ->greeting('Félicitations ' . $notifiable->prenom . ' !')
-            ->line('Votre mémoire **' . $this->memoire->titre . '** a été approuvé et publié par l\'administration.')
+            ->greeting('Félicitations '.$notifiable->prenom.' !')
+            ->line('Votre mémoire **'.$this->memoire->titre.'** a été approuvé et publié par l\'administration.')
             ->line('Il est maintenant accessible dans la bibliothèque numérique.')
-            ->action('Voir mon mémoire publié', url('/memoires/' . $this->memoire->id))
+            ->action('Voir mon mémoire publié', url('/memoires/'.$this->memoire->id))
             ->salutation('L\'équipe GED Académique');
     }
 
     public function toArray(object $notifiable): array
     {
         return [
-            'type'       => 'valide',
+            'type' => 'valide',
             'memoire_id' => $this->memoire->id,
-            'message'    => 'Votre mémoire a été approuvé et publié par l\'administration.',
+            'message' => 'Votre mémoire a été approuvé et publié par l\'administration.',
         ];
     }
 }

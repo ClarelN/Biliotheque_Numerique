@@ -11,7 +11,7 @@ class UpdateVersionRequest extends FormRequest
     {
         $memoire = $this->route('memoire');
 
-        if (!$memoire instanceof Memoire) {
+        if (! $memoire instanceof Memoire) {
             return false;
         }
 
@@ -32,10 +32,10 @@ class UpdateVersionRequest extends FormRequest
     {
         return [
             'commentaire.required' => 'Le commentaire est obligatoire.',
-            'commentaire.max'      => 'Le commentaire ne doit pas dépasser 500 caractères.',
+            'commentaire.max' => 'Le commentaire ne doit pas dépasser 500 caractères.',
             'fichier_pdf.required' => 'Le fichier PDF est obligatoire.',
-            'fichier_pdf.mimes'    => 'Le fichier doit être au format PDF.',
-            'fichier_pdf.max'      => 'Le fichier PDF ne doit pas dépasser 20 Mo.',
+            'fichier_pdf.mimes' => 'Le fichier doit être au format PDF.',
+            'fichier_pdf.max' => 'Le fichier PDF ne doit pas dépasser 20 Mo.',
         ];
     }
 }

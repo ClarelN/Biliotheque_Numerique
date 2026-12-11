@@ -20,27 +20,27 @@ class StatistiqueController extends Controller
     public function index(): View
     {
         return view('admin.statistiques', [
-            'alimenteLe'           => $this->indicateurs->derniereAlimentation(),
-            'synthese'             => $this->indicateurs->synthese(),
-            'depotsParMois'        => $this->indicateurs->depotsParMois(),
+            'alimenteLe' => $this->indicateurs->derniereAlimentation(),
+            'synthese' => $this->indicateurs->synthese(),
+            'depotsParMois' => $this->indicateurs->depotsParMois(),
             'consultationsParMois' => $this->indicateurs->consultationsParMois(),
-            'parFiliere'           => $this->indicateurs->parFiliere(),
-            'parStatut'            => $this->indicateurs->parStatut(),
-            'parProfil'            => $this->indicateurs->consultationsParProfil(),
-            'plusConsultes'        => $this->indicateurs->plusConsultes(),
+            'parFiliere' => $this->indicateurs->parFiliere(),
+            'parStatut' => $this->indicateurs->parStatut(),
+            'parProfil' => $this->indicateurs->consultationsParProfil(),
+            'plusConsultes' => $this->indicateurs->plusConsultes(),
         ]);
     }
 
     public function data(): JsonResponse
     {
         return response()->json([
-            'alimente_le'            => $this->indicateurs->derniereAlimentation()?->toIso8601String(),
-            'synthese'               => $this->indicateurs->synthese(),
-            'depots_par_mois'        => $this->indicateurs->depotsParMois(),
+            'alimente_le' => $this->indicateurs->derniereAlimentation()?->toIso8601String(),
+            'synthese' => $this->indicateurs->synthese(),
+            'depots_par_mois' => $this->indicateurs->depotsParMois(),
             'consultations_par_mois' => $this->indicateurs->consultationsParMois(),
-            'par_filiere'            => $this->indicateurs->parFiliere(),
-            'par_statut'             => $this->indicateurs->parStatut(),
-            'plus_consultes'         => $this->indicateurs->plusConsultes(),
+            'par_filiere' => $this->indicateurs->parFiliere(),
+            'par_statut' => $this->indicateurs->parStatut(),
+            'plus_consultes' => $this->indicateurs->plusConsultes(),
         ]);
     }
 

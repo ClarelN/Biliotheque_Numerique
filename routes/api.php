@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Enseignant;
 use App\Http\Controllers\Etudiant;
+use App\Models\Memoire;
 use Illuminate\Support\Facades\Route;
 
 // ─── Auth publique ────────────────────────────────────────────────────────────
@@ -26,6 +27,7 @@ Route::middleware(['auth:api', 'role:etudiant'])->group(function () {
             ->with(['filiere', 'motsCles', 'conformiteRapport'])
             ->latest()
             ->paginate(10);
+
         return response()->json($memoires);
     });
 
@@ -35,6 +37,7 @@ Route::middleware(['auth:api', 'role:etudiant'])->group(function () {
         $memoire = auth()->user()->etudiant->memoires()
             ->with(['filiere', 'motsCles', 'versions', 'conformiteRapport'])
             ->findOrFail($id);
+
         return response()->json($memoire);
     });
 
@@ -50,6 +53,7 @@ Route::middleware(['auth:api', 'role:enseignant'])->group(function () {
             ->with(['etudiant.user', 'filiere'])
             ->latest()
             ->paginate(15);
+
         return response()->json($memoires);
     });
 
@@ -57,6 +61,7 @@ Route::middleware(['auth:api', 'role:enseignant'])->group(function () {
         $memoires = auth()->user()->enseignant->memoiresJury()
             ->with(['etudiant.user', 'filiere'])
             ->paginate(15);
+
         return response()->json($memoires);
     });
 });
@@ -64,10 +69,11 @@ Route::middleware(['auth:api', 'role:enseignant'])->group(function () {
 // ─── Admin API ────────────────────────────────────────────────────────────────
 Route::middleware(['auth:api', 'role:administrateur'])->group(function () {
     Route::get('/admin/validations', function () {
-        $memoires = \App\Models\Memoire::enAttente()
+        $memoires = Memoire::enAttente()
             ->with(['etudiant.user', 'filiere', 'conformiteRapport'])
             ->orderBy('date_depot')
             ->paginate(15);
+
         return response()->json($memoires);
     });
 

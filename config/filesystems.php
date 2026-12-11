@@ -48,10 +48,10 @@ return [
         ],
 
         'memoires' => [
-            'driver'     => 'local',
-            'root'       => storage_path('app/memoires'),
+            'driver' => 'local',
+            'root' => storage_path('app/memoires'),
             'visibility' => 'private',
-            'throw'      => false,
+            'throw' => false,
         ],
 
         's3' => [

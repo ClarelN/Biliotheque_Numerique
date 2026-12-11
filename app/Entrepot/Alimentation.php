@@ -2,6 +2,7 @@
 
 namespace App\Entrepot;
 
+use App\Models\Filiere;
 use App\Models\Memoire;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
@@ -20,15 +21,15 @@ class Alimentation
     private const STATUTS = [
         Memoire::STATUT_EN_ATTENTE => ['En attente', 1],
         Memoire::STATUT_PRE_VALIDE => ['Pré-validé', 2],
-        Memoire::STATUT_VALIDE     => ['Validé', 3],
-        Memoire::STATUT_PUBLIE     => ['Publié', 4],
-        Memoire::STATUT_REJETE     => ['Rejeté', 5],
+        Memoire::STATUT_VALIDE => ['Validé', 3],
+        Memoire::STATUT_PUBLIE => ['Publié', 4],
+        Memoire::STATUT_REJETE => ['Rejeté', 5],
     ];
 
     private const PROFILS = [
-        'visiteur'       => 'Visiteur anonyme',
-        'etudiant'       => 'Étudiant',
-        'enseignant'     => 'Enseignant',
+        'visiteur' => 'Visiteur anonyme',
+        'etudiant' => 'Étudiant',
+        'enseignant' => 'Enseignant',
         'administrateur' => 'Administration',
     ];
 
@@ -55,9 +56,9 @@ class Alimentation
         });
 
         DB::table('dw_alimentations')->insert([
-            'debut'                => $debut,
-            'fin'                  => now(),
-            'lignes_depots'        => $depots,
+            'debut' => $debut,
+            'fin' => now(),
+            'lignes_depots' => $depots,
             'lignes_consultations' => $consultations,
         ]);
 
@@ -86,15 +87,15 @@ class Alimentation
         foreach (CarbonPeriod::create($depuis, $jusqua) as $jour) {
             $rentree = $jour->month >= 9 ? $jour->year : $jour->year - 1;
             $lignes[] = [
-                'date_cle'            => self::cle($jour),
-                'date'                => $jour->toDateString(),
-                'jour'                => $jour->day,
-                'jour_semaine'        => $jour->dayOfWeekIso,
-                'mois'                => $jour->month,
-                'libelle_mois'        => $jour->locale('fr')->translatedFormat('F'),
-                'trimestre'           => $jour->quarter,
-                'annee'               => $jour->year,
-                'annee_universitaire' => $rentree . '-' . ($rentree + 1),
+                'date_cle' => self::cle($jour),
+                'date' => $jour->toDateString(),
+                'jour' => $jour->day,
+                'jour_semaine' => $jour->dayOfWeekIso,
+                'mois' => $jour->month,
+                'libelle_mois' => $jour->locale('fr')->translatedFormat('F'),
+                'trimestre' => $jour->quarter,
+                'annee' => $jour->year,
+                'annee_universitaire' => $rentree.'-'.($rentree + 1),
             ];
         }
 
@@ -118,7 +119,7 @@ class Alimentation
         ));
 
         DB::table('dw_dim_filiere')->insert(
-            \App\Models\Filiere::orderBy('id')->get()
+            Filiere::orderBy('id')->get()
                 ->map(fn ($f) => ['filiere_id' => $f->id, 'nom' => $f->nom, 'sigle' => $f->sigle])
                 ->all()
         );
@@ -134,19 +135,19 @@ class Alimentation
         foreach ($enseignants->chunk(500) as $paquet) {
             DB::table('dw_dim_enseignant')->insert($paquet->map(fn ($e) => [
                 'enseignant_id' => $e->id,
-                'nom_complet'   => "{$e->prenom} {$e->nom}",
-                'grade'         => $e->grade,
+                'nom_complet' => "{$e->prenom} {$e->nom}",
+                'grade' => $e->grade,
             ])->all());
         }
 
         Memoire::with('filiere')->orderBy('id')->chunk(500, function ($memoires) {
             DB::table('dw_dim_memoire')->insert($memoires->map(fn (Memoire $m) => [
-                'memoire_id'       => $m->id,
-                'cote'             => $m->cote,
-                'titre'            => $m->titre,
+                'memoire_id' => $m->id,
+                'cote' => $m->cote,
+                'titre' => $m->titre,
                 'annee_soutenance' => $m->annee,
-                'langue'           => $m->langue,
-                'visibilite'       => $m->visibilite,
+                'langue' => $m->langue,
+                'visibilite' => $m->visibilite,
             ])->all());
         });
     }
@@ -166,17 +167,17 @@ class Alimentation
                     : null;
 
                 return [
-                    'memoire_cle'          => $cles['memoire'][$m->id],
-                    'filiere_cle'          => $cles['filiere'][$m->filiere_id],
-                    'encadreur_cle'        => $cles['enseignant'][$m->enseignant_id],
-                    'statut_cle'           => $cles['statut'][$m->statut],
-                    'date_depot_cle'       => self::cle($m->date_depot),
-                    'date_decision_cle'    => self::cle($decision),
-                    'nb_versions'          => (int) ($versions[$m->id] ?? 1),
-                    'score_conformite'     => isset($scores[$m->id]) ? (int) round($scores[$m->id]) : null,
+                    'memoire_cle' => $cles['memoire'][$m->id],
+                    'filiere_cle' => $cles['filiere'][$m->filiere_id],
+                    'encadreur_cle' => $cles['enseignant'][$m->enseignant_id],
+                    'statut_cle' => $cles['statut'][$m->statut],
+                    'date_depot_cle' => self::cle($m->date_depot),
+                    'date_decision_cle' => self::cle($decision),
+                    'nb_versions' => (int) ($versions[$m->id] ?? 1),
+                    'score_conformite' => isset($scores[$m->id]) ? (int) round($scores[$m->id]) : null,
                     'delai_decision_jours' => $decision ? (int) $m->date_depot->diffInDays($decision) : null,
-                    'est_publie'           => $m->statut === Memoire::STATUT_PUBLIE,
-                    'est_rejete'           => $m->statut === Memoire::STATUT_REJETE,
+                    'est_publie' => $m->statut === Memoire::STATUT_PUBLIE,
+                    'est_rejete' => $m->statut === Memoire::STATUT_REJETE,
                 ];
             });
 
@@ -200,11 +201,11 @@ class Alimentation
 
         foreach ($agregats->chunk(500) as $paquet) {
             DB::table('dw_fait_consultations')->insert($paquet->map(fn ($a) => [
-                'date_cle'         => (int) str_replace('-', '', substr($a->jour, 0, 10)),
-                'memoire_cle'      => $cles['memoire'][$a->memoire_id],
-                'filiere_cle'      => $cles['filiere'][$filiereDuMemoire[$a->memoire_id]],
-                'profil_cle'       => $cles['profil'][$a->profil] ?? $cles['profil']['visiteur'],
-                'type'             => $a->type,
+                'date_cle' => (int) str_replace('-', '', substr($a->jour, 0, 10)),
+                'memoire_cle' => $cles['memoire'][$a->memoire_id],
+                'filiere_cle' => $cles['filiere'][$filiereDuMemoire[$a->memoire_id]],
+                'profil_cle' => $cles['profil'][$a->profil] ?? $cles['profil']['visiteur'],
+                'type' => $a->type,
                 'nb_consultations' => $a->total,
             ])->all());
         }
@@ -216,11 +217,11 @@ class Alimentation
     private function tablesDeCorrespondance(): array
     {
         return [
-            'memoire'    => DB::table('dw_dim_memoire')->pluck('memoire_cle', 'memoire_id'),
-            'filiere'    => DB::table('dw_dim_filiere')->pluck('filiere_cle', 'filiere_id'),
+            'memoire' => DB::table('dw_dim_memoire')->pluck('memoire_cle', 'memoire_id'),
+            'filiere' => DB::table('dw_dim_filiere')->pluck('filiere_cle', 'filiere_id'),
             'enseignant' => DB::table('dw_dim_enseignant')->pluck('enseignant_cle', 'enseignant_id'),
-            'statut'     => DB::table('dw_dim_statut')->pluck('statut_cle', 'code'),
-            'profil'     => DB::table('dw_dim_profil')->pluck('profil_cle', 'code'),
+            'statut' => DB::table('dw_dim_statut')->pluck('statut_cle', 'code'),
+            'profil' => DB::table('dw_dim_profil')->pluck('profil_cle', 'code'),
         ];
     }
 }

@@ -14,8 +14,7 @@ class MemoireRejeteNotification extends Notification
     public function __construct(
         public Memoire $memoire,
         public ?string $commentaire = null
-    ) {
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {
@@ -26,26 +25,26 @@ class MemoireRejeteNotification extends Notification
     {
         $mail = (new MailMessage)
             ->subject('Votre mémoire a été rejeté par l\'administration')
-            ->greeting('Bonjour ' . $notifiable->prenom . ',')
-            ->line('Votre mémoire **' . $this->memoire->titre . '** a été rejeté par l\'administration.');
+            ->greeting('Bonjour '.$notifiable->prenom.',')
+            ->line('Votre mémoire **'.$this->memoire->titre.'** a été rejeté par l\'administration.');
 
         if ($this->commentaire) {
-            $mail->line('**Motif :** ' . $this->commentaire);
+            $mail->line('**Motif :** '.$this->commentaire);
         }
 
         return $mail
             ->line('Vous pouvez déposer une version corrigée depuis votre espace étudiant.')
-            ->action('Déposer une correction', url('/etudiant/memoires/' . $this->memoire->id))
+            ->action('Déposer une correction', url('/etudiant/memoires/'.$this->memoire->id))
             ->salutation('L\'équipe GED Académique');
     }
 
     public function toArray(object $notifiable): array
     {
         return [
-            'type'        => 'rejete_admin',
-            'memoire_id'  => $this->memoire->id,
+            'type' => 'rejete_admin',
+            'memoire_id' => $this->memoire->id,
             'commentaire' => $this->commentaire,
-            'message'     => 'Votre mémoire a été rejeté par l\'administration.',
+            'message' => 'Votre mémoire a été rejeté par l\'administration.',
         ];
     }
 }

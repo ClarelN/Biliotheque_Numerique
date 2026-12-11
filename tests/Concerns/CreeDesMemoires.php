@@ -29,9 +29,9 @@ trait CreeDesMemoires
         $user = User::factory()->role('etudiant')->create();
 
         return Etudiant::create([
-            'user_id'         => $user->id,
-            'filiere_id'      => $this->filiere->id,
-            'matricule'       => 'ETU-' . $user->id,
+            'user_id' => $user->id,
+            'filiere_id' => $this->filiere->id,
+            'matricule' => 'ETU-'.$user->id,
             'annee_promotion' => 2024,
         ]);
     }
@@ -51,17 +51,17 @@ trait CreeDesMemoires
     protected function memoire(array $attributs = []): Memoire
     {
         return Memoire::create(array_merge([
-            'titre'         => 'Analyse des réseaux de capteurs',
-            'resume'        => str_repeat('Résumé du mémoire. ', 10),
-            'annee'         => 2024,
-            'langue'        => 'Français',
-            'statut'        => Memoire::STATUT_PUBLIE,
-            'visibilite'    => Memoire::VISIBILITE_PUBLIC,
-            'fichier_pdf'   => 'test.pdf',
-            'date_depot'    => now(),
-            'etudiant_id'   => $attributs['etudiant_id'] ?? $this->etudiant()->id,
+            'titre' => 'Analyse des réseaux de capteurs',
+            'resume' => str_repeat('Résumé du mémoire. ', 10),
+            'annee' => 2024,
+            'langue' => 'Français',
+            'statut' => Memoire::STATUT_PUBLIE,
+            'visibilite' => Memoire::VISIBILITE_PUBLIC,
+            'fichier_pdf' => 'test.pdf',
+            'date_depot' => now(),
+            'etudiant_id' => $attributs['etudiant_id'] ?? $this->etudiant()->id,
             'enseignant_id' => $attributs['enseignant_id'] ?? $this->enseignant()->id,
-            'filiere_id'    => $this->filiere->id,
+            'filiere_id' => $this->filiere->id,
         ], $attributs));
     }
 }

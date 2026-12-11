@@ -158,15 +158,15 @@ return [
     */
 
     'tntsearch' => [
-        'storage'   => storage_path(),
+        'storage' => storage_path(),
         'fuzziness' => env('TNTSEARCH_FUZZINESS', true),
         'fuzzy' => [
-            'prefix_length'    => 2,
-            'max_expansions'   => 50,
-            'distance'         => 2,
+            'prefix_length' => 2,
+            'max_expansions' => 50,
+            'distance' => 2,
         ],
-        'asYouType'       => false,
-        'searchBoolean'   => false,
+        'asYouType' => false,
+        'searchBoolean' => false,
         'maxDocumentsPerStep' => 500,
     ],
 

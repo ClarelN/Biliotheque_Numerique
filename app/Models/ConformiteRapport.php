@@ -26,9 +26,9 @@ class ConformiteRapport extends Model
     protected function casts(): array
     {
         return [
-            'details'      => 'array',
+            'details' => 'array',
             'motifs_rejet' => 'array',
-            'traite_le'    => 'datetime',
+            'traite_le' => 'datetime',
         ];
     }
 
@@ -64,8 +64,13 @@ class ConformiteRapport extends Model
 
     public function getScoreClasseAttribute(): string
     {
-        if ($this->score_total >= 80) return 'success';
-        if ($this->score_total >= 50) return 'warning';
+        if ($this->score_total >= 80) {
+            return 'success';
+        }
+        if ($this->score_total >= 50) {
+            return 'warning';
+        }
+
         return 'danger';
     }
 }

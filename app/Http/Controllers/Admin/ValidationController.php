@@ -28,7 +28,7 @@ class ValidationController extends Controller
 
     public function show(Memoire $memoire)
     {
-        if (!$memoire->estADecider()) {
+        if (! $memoire->estADecider()) {
             return redirect()->route('admin.validations.index')
                 ->with('info', 'Ce mémoire n\'est plus en attente de décision.');
         }
@@ -43,7 +43,7 @@ class ValidationController extends Controller
 
     public function decider(ValiderMemoireRequest $request, Memoire $memoire)
     {
-        if (!$memoire->estADecider()) {
+        if (! $memoire->estADecider()) {
             return redirect()->route('admin.validations.index')
                 ->with('error', 'Ce mémoire n\'est plus en attente.');
         }
@@ -52,22 +52,22 @@ class ValidationController extends Controller
             Validation::updateOrCreate(
                 ['memoire_id' => $memoire->id],
                 [
-                    'user_id'       => auth()->id(),
-                    'decision'      => $request->decision,
-                    'commentaire'   => $request->commentaire,
+                    'user_id' => auth()->id(),
+                    'decision' => $request->decision,
+                    'commentaire' => $request->commentaire,
                     'date_decision' => now(),
                 ]
             );
 
             if ($request->decision === 'approuve') {
                 $memoire->update([
-                    'statut'          => Memoire::STATUT_PUBLIE,
+                    'statut' => Memoire::STATUT_PUBLIE,
                     'date_validation' => now(),
                 ]);
                 $memoire->etudiant->user->notify(new MemoireValideNotification($memoire));
             } else {
                 $memoire->update([
-                    'statut'          => Memoire::STATUT_REJETE,
+                    'statut' => Memoire::STATUT_REJETE,
                     'date_validation' => now(),
                 ]);
                 $memoire->etudiant->user->notify(
@@ -114,7 +114,7 @@ class ValidationController extends Controller
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,
-            Str::slug($memoire->titre) . '.pdf'
+            Str::slug($memoire->titre).'.pdf'
         );
     }
 }

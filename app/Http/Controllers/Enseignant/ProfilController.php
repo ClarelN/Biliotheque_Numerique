@@ -10,7 +10,7 @@ class ProfilController extends Controller
 {
     public function show()
     {
-        $user       = auth()->user();
+        $user = auth()->user();
         $enseignant = $user->enseignant;
 
         return view('enseignant.profil', compact('user', 'enseignant'));
@@ -18,7 +18,7 @@ class ProfilController extends Controller
 
     public function update(UpdateProfilRequest $request)
     {
-        $user       = auth()->user();
+        $user = auth()->user();
         $enseignant = $user->enseignant;
 
         $dataUser = $request->only('nom', 'prenom', 'email');

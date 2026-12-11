@@ -21,19 +21,18 @@ class VerifierConformiteMemoireJob implements ShouldQueue
 {
     use InteractsWithQueue, Queueable, SerializesModels;
 
-    public int $tries   = 3;
+    public int $tries = 3;
+
     public int $backoff = 60;
 
-    public function __construct(public Memoire $memoire)
-    {
-    }
+    public function __construct(public Memoire $memoire) {}
 
     public function handle(PdfService $pdfService, SimilariteService $similariteService): void
     {
-        $memoire  = $this->memoire->load(['etudiant', 'motsCles']);
-        $motifs   = [];
-        $details  = [];
-        $score    = 0;
+        $memoire = $this->memoire->load(['etudiant', 'motsCles']);
+        $motifs = [];
+        $details = [];
+        $score = 0;
 
         // CRITÈRE 1 — PDF valide (20 pts)
         $fichierPath = Storage::disk('memoires')->path($memoire->fichier_pdf);
@@ -41,7 +40,7 @@ class VerifierConformiteMemoireJob implements ShouldQueue
         if (file_exists($fichierPath)) {
             $handle = fopen($fichierPath, 'rb');
             if ($handle) {
-                $entete    = fread($handle, 4);
+                $entete = fread($handle, 4);
                 $pdfValide = ($entete === '%PDF');
                 fclose($handle);
             }
@@ -57,7 +56,7 @@ class VerifierConformiteMemoireJob implements ShouldQueue
         // CRITÈRE 2 — PDF contient du texte (20 pts)
         $contientTexte = false;
         if (file_exists($fichierPath)) {
-            $contenu       = file_get_contents($fichierPath);
+            $contenu = file_get_contents($fichierPath);
             $contientTexte = str_contains($contenu, 'BT ')
                 || str_contains($contenu, "BT\n")
                 || str_contains($contenu, "BT\r")
@@ -106,17 +105,17 @@ class VerifierConformiteMemoireJob implements ShouldQueue
 
         // CRITÈRE 5 — Similarité (20 pts)
         $scoreSimilarite = $similariteService->calculerSimilariteMax($memoire);
-        $titreSimilaire  = false;
+        $titreSimilaire = false;
         if ($scoreSimilarite < 0.70) {
             $score += 20;
             $details['similarite'] = ['points' => 20, 'statut' => 'ok', 'score' => $scoreSimilarite];
         } else {
             $pourcentage = round($scoreSimilarite * 100, 1);
-            $motifs[]    = "Similarité élevée avec un mémoire existant (score: {$pourcentage}%).";
+            $motifs[] = "Similarité élevée avec un mémoire existant (score: {$pourcentage}%).";
             $details['similarite'] = ['points' => 0, 'statut' => 'echec', 'score' => $scoreSimilarite];
             if ($scoreSimilarite >= 0.90) {
                 $titreSimilaire = true;
-                $motifs[]       = 'Titre potentiellement identique à un mémoire existant.';
+                $motifs[] = 'Titre potentiellement identique à un mémoire existant.';
             }
         }
 
@@ -133,27 +132,27 @@ class VerifierConformiteMemoireJob implements ShouldQueue
         $rapport = ConformiteRapport::updateOrCreate(
             ['memoire_id' => $memoire->id],
             [
-                'score_total'          => $score,
-                'pdf_valide'           => $pdfValide,
-                'pdf_contient_texte'   => $contientTexte,
+                'score_total' => $score,
+                'pdf_valide' => $pdfValide,
+                'pdf_contient_texte' => $contientTexte,
                 'metadonnees_completes' => $metaCompletes,
-                'filiere_coherente'    => $filiereCoherente,
-                'score_similarite'     => $scoreSimilarite,
-                'titre_similaire'      => $titreSimilaire,
-                'details'              => $details,
-                'decision_auto'        => $decisionAuto,
-                'motifs_rejet'         => !empty($motifs) ? $motifs : null,
-                'traite_le'            => now(),
+                'filiere_coherente' => $filiereCoherente,
+                'score_similarite' => $scoreSimilarite,
+                'titre_similaire' => $titreSimilaire,
+                'details' => $details,
+                'decision_auto' => $decisionAuto,
+                'motifs_rejet' => ! empty($motifs) ? $motifs : null,
+                'traite_le' => now(),
             ]
         );
 
         $etudiantUser = $memoire->etudiant->user;
-        $admins       = User::where('role', 'administrateur')->get();
+        $admins = User::where('role', 'administrateur')->get();
 
         // ACTIONS POST-SCORE
         if ($decisionAuto === 'pre_valide') {
             $memoire->update([
-                'statut'          => Memoire::STATUT_PRE_VALIDE,
+                'statut' => Memoire::STATUT_PRE_VALIDE,
                 'date_validation' => now(),
             ]);
             $etudiantUser->notify(new MemoirePreValideNotification($memoire, $rapport));

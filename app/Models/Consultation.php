@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Consultation extends Model
 {
     public const LECTURE = 'lecture';
+
     public const TELECHARGEMENT = 'telechargement';
 
     public const UPDATED_AT = null;
@@ -23,9 +24,9 @@ class Consultation extends Model
     {
         return static::create([
             'memoire_id' => $memoire->id,
-            'user_id'    => $user?->id,
-            'type'       => $type,
-            'profil'     => $user?->role ?? 'visiteur',
+            'user_id' => $user?->id,
+            'type' => $type,
+            'profil' => $user?->role ?? 'visiteur',
         ]);
     }
 

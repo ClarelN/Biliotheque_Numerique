@@ -10,7 +10,7 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Non authentifié.'], 401);
             }
@@ -18,7 +18,7 @@ class RoleMiddleware
             return redirect('/login');
         }
 
-        if (!in_array(auth()->user()->role, $roles)) {
+        if (! in_array(auth()->user()->role, $roles)) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Accès refusé.'], 403);
             }

@@ -17,10 +17,10 @@ class UserSeeder extends Seeder
         User::firstOrCreate(
             ['email' => 'admin@bibnum.com'],
             [
-                'nom'               => 'Admin',
-                'prenom'            => 'Super',
-                'password'          => Hash::make('Admin@1234'),
-                'role'              => 'administrateur',
+                'nom' => 'Admin',
+                'prenom' => 'Super',
+                'password' => Hash::make('Admin@1234'),
+                'role' => 'administrateur',
                 'email_verified_at' => now(),
             ]
         );
@@ -29,18 +29,18 @@ class UserSeeder extends Seeder
         $enseignantUser = User::firstOrCreate(
             ['email' => 'enseignant@bibnum.com'],
             [
-                'nom'               => 'Dupont',
-                'prenom'            => 'Jean',
-                'password'          => Hash::make('Enseignant@1234'),
-                'role'              => 'enseignant',
+                'nom' => 'Dupont',
+                'prenom' => 'Jean',
+                'password' => Hash::make('Enseignant@1234'),
+                'role' => 'enseignant',
                 'email_verified_at' => now(),
             ]
         );
 
-        if (!$enseignantUser->enseignant) {
+        if (! $enseignantUser->enseignant) {
             Enseignant::create([
-                'user_id'    => $enseignantUser->id,
-                'grade'      => 'Maître de conférences',
+                'user_id' => $enseignantUser->id,
+                'grade' => 'Maître de conférences',
                 'specialite' => 'Intelligence Artificielle',
             ]);
         }
@@ -49,21 +49,21 @@ class UserSeeder extends Seeder
         $etudiantUser = User::firstOrCreate(
             ['email' => 'etudiant@bibnum.com'],
             [
-                'nom'               => 'Martin',
-                'prenom'            => 'Sophie',
-                'password'          => Hash::make('Etudiant@1234'),
-                'role'              => 'etudiant',
+                'nom' => 'Martin',
+                'prenom' => 'Sophie',
+                'password' => Hash::make('Etudiant@1234'),
+                'role' => 'etudiant',
                 'email_verified_at' => now(),
             ]
         );
 
-        if (!$etudiantUser->etudiant) {
+        if (! $etudiantUser->etudiant) {
             $filiere = Filiere::where('nom', 'Génie Informatique')->firstOrFail();
 
             Etudiant::create([
-                'user_id'         => $etudiantUser->id,
-                'filiere_id'      => $filiere->id,
-                'matricule'       => 'ETU-2024-001',
+                'user_id' => $etudiantUser->id,
+                'filiere_id' => $filiere->id,
+                'matricule' => 'ETU-2024-001',
                 'annee_promotion' => 2024,
             ]);
         }

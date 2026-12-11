@@ -29,11 +29,11 @@ class Indicateurs
         $decides = (int) $depots->publies + (int) $depots->rejetes;
 
         return [
-            'deposes'           => (int) $depots->deposes,
-            'publies'           => (int) $depots->publies,
-            'taux_publication'  => $decides ? round($depots->publies / $decides * 100) : null,
+            'deposes' => (int) $depots->deposes,
+            'publies' => (int) $depots->publies,
+            'taux_publication' => $decides ? round($depots->publies / $decides * 100) : null,
             'delai_moyen_jours' => $depots->delai !== null ? round((float) $depots->delai, 1) : null,
-            'consultations'     => (int) DB::table('dw_fait_consultations')
+            'consultations' => (int) DB::table('dw_fait_consultations')
                 ->join('dw_dim_temps as t', 't.date_cle', '=', 'dw_fait_consultations.date_cle')
                 ->where('t.date', '>=', $this->debutFenetre()->toDateString())
                 ->sum('nb_consultations'),

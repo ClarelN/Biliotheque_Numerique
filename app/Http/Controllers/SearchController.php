@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\PdfAccessHelper;
+use App\Models\Consultation;
 use App\Models\Enseignant;
 use App\Models\Filiere;
-use App\Models\Consultation;
 use App\Models\Memoire;
 use App\Services\ExportBibliographiqueService;
 use App\Services\PdfService;
@@ -22,28 +22,28 @@ class SearchController extends Controller
     public function index(Request $request): View
     {
         $request->validate([
-            'query'         => 'nullable|string|max:200',
-            'filiere_id'    => 'nullable|integer',
-            'annee'         => 'nullable|integer',
-            'depuis'        => 'nullable|integer',
+            'query' => 'nullable|string|max:200',
+            'filiere_id' => 'nullable|integer',
+            'annee' => 'nullable|integer',
+            'depuis' => 'nullable|integer',
             'enseignant_id' => 'nullable|integer',
-            'langue'        => 'nullable|string|max:50',
-            'mot_cle'       => 'nullable|string|max:100',
-            'tri'           => 'nullable|in:' . implode(',', self::TRIS),
+            'langue' => 'nullable|string|max:50',
+            'mot_cle' => 'nullable|string|max:100',
+            'tri' => 'nullable|in:'.implode(',', self::TRIS),
         ]);
 
-        $user  = auth()->user();
+        $user = auth()->user();
         $query = trim((string) $request->get('query')) ?: null;
         $filtres = array_filter($request->only(['filiere_id', 'annee', 'depuis', 'enseignant_id', 'langue', 'mot_cle']), fn ($v) => $v !== null && $v !== '');
 
         // Sans requête ni filtre : page d'accueil du catalogue.
-        if (!$query && !$filtres && !$request->filled('tri')) {
+        if (! $query && ! $filtres && ! $request->filled('tri')) {
             return view('search.accueil', [
-                'recents'  => Memoire::with(['etudiant.user', 'filiere'])->publie()->visiblePar($user)
+                'recents' => Memoire::with(['etudiant.user', 'filiere'])->publie()->visiblePar($user)
                     ->latest('date_validation')->limit(6)->get(),
                 'filieres' => Filiere::withCount(['memoires' => fn ($q) => $q->publie()->visiblePar($user)])
                     ->orderByDesc('memoires_count')->orderBy('nom')->get(),
-                'total'    => Memoire::publie()->visiblePar($user)->count(),
+                'total' => Memoire::publie()->visiblePar($user)->count(),
             ]);
         }
 
@@ -57,12 +57,12 @@ class SearchController extends Controller
         $appliquer = function ($builder, array $sauf = []) use ($filtres) {
             foreach (array_diff_key($filtres, array_flip($sauf)) as $cle => $valeur) {
                 match ($cle) {
-                    'filiere_id'    => $builder->where('memoires.filiere_id', (int) $valeur),
-                    'annee'         => $builder->where('memoires.annee', (int) $valeur),
-                    'depuis'        => $builder->where('memoires.annee', '>=', (int) $valeur),
+                    'filiere_id' => $builder->where('memoires.filiere_id', (int) $valeur),
+                    'annee' => $builder->where('memoires.annee', (int) $valeur),
+                    'depuis' => $builder->where('memoires.annee', '>=', (int) $valeur),
                     'enseignant_id' => $builder->where('memoires.enseignant_id', (int) $valeur),
-                    'langue'        => $builder->where('memoires.langue', $valeur),
-                    'mot_cle'       => $builder->whereHas('motsCles', fn ($q) => $q->where('libelle', $valeur)),
+                    'langue' => $builder->where('memoires.langue', $valeur),
+                    'mot_cle' => $builder->whereHas('motsCles', fn ($q) => $q->where('libelle', $valeur)),
                 };
             }
 
@@ -73,14 +73,14 @@ class SearchController extends Controller
         $resultats = $appliquer($base())
             ->with(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles'])
             ->withCount([
-                'consultations as lectures_count'        => fn ($q) => $q->where('type', 'lecture'),
+                'consultations as lectures_count' => fn ($q) => $q->where('type', 'lecture'),
                 'consultations as telechargements_count' => fn ($q) => $q->where('type', 'telechargement'),
             ]);
 
         match ($tri) {
             'consultes' => $resultats->orderByDesc('lectures_count')->orderByDesc('annee'),
-            'recents'   => $resultats->orderByDesc('annee')->orderByDesc('date_validation'),
-            default     => $idsPertinence
+            'recents' => $resultats->orderByDesc('annee')->orderByDesc('date_validation'),
+            default => $idsPertinence
                 ? $resultats->orderByRaw($this->ordrePertinence($idsPertinence))
                 : $resultats->orderByDesc('annee'),
         };
@@ -89,12 +89,12 @@ class SearchController extends Controller
 
         return view('search.index', [
             'memoires' => $memoires,
-            'query'    => $query,
-            'tri'      => $query ? $tri : ($tri === 'pertinence' ? 'recents' : $tri),
-            'filtres'  => $filtres,
+            'query' => $query,
+            'tri' => $query ? $tri : ($tri === 'pertinence' ? 'recents' : $tri),
+            'filtres' => $filtres,
             'facettes' => $this->facettes($base, $appliquer),
             'citations' => $memoires->getCollection()->mapWithKeys(fn (Memoire $m) => [$m->id => [
-                'apa'    => $this->export->exporterAPA($m),
+                'apa' => $this->export->exporterAPA($m),
                 'bibtex' => $this->export->exporterBibTeX($m),
             ]]),
         ]);
@@ -109,7 +109,7 @@ class SearchController extends Controller
     private function facettes(\Closure $base, \Closure $appliquer): array
     {
         $compter = fn (string $colonne, string $facette) => $appliquer($base(), [$facette, ...($facette === 'annee' ? ['depuis'] : [])])
-            ->select($colonne . ' as valeur')
+            ->select($colonne.' as valeur')
             ->selectRaw('count(*) as total')
             ->groupBy($colonne)
             ->orderByDesc('total')
@@ -134,7 +134,7 @@ class SearchController extends Controller
             'annee' => $compter('memoires.annee', 'annee')->sortKeysDesc()
                 ->map(fn ($total, $annee) => ['libelle' => (string) $annee, 'total' => $total]),
             'enseignant_id' => Enseignant::with('user')->whereIn('id', $encadreurs->keys())->get()
-                ->mapWithKeys(fn ($e) => [$e->id => ['libelle' => $e->user->prenom . ' ' . $e->user->nom, 'total' => $encadreurs[$e->id]]])
+                ->mapWithKeys(fn ($e) => [$e->id => ['libelle' => $e->user->prenom.' '.$e->user->nom, 'total' => $encadreurs[$e->id]]])
                 ->sortByDesc('total'),
             'langue' => $compter('memoires.langue', 'langue')
                 ->map(fn ($total, $langue) => ['libelle' => $langue, 'total' => $total]),
@@ -149,7 +149,7 @@ class SearchController extends Controller
             ->map(fn ($id, $rang) => sprintf('WHEN %d THEN %d', (int) $id, $rang))
             ->implode(' ');
 
-        return "CASE memoires.id {$cas} ELSE " . count($ids) . ' END';
+        return "CASE memoires.id {$cas} ELSE ".count($ids).' END';
     }
 
     public function show(Memoire $memoire)
@@ -182,11 +182,11 @@ class SearchController extends Controller
             ->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
 
         return view('search.show', [
-            'memoire'       => $memoire,
-            'similaires'    => $similaires,
+            'memoire' => $memoire,
+            'similaires' => $similaires,
             'consultations' => $consultations,
-            'apa'           => $this->export->exporterAPA($memoire),
-            'bibtex'        => $this->export->exporterBibTeX($memoire),
+            'apa' => $this->export->exporterAPA($memoire),
+            'bibtex' => $this->export->exporterBibTeX($memoire),
         ]);
     }
 
@@ -198,7 +198,7 @@ class SearchController extends Controller
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,
-            Str::slug($memoire->titre) . '.pdf'
+            Str::slug($memoire->titre).'.pdf'
         );
     }
 
@@ -209,7 +209,7 @@ class SearchController extends Controller
 
         $contenu = match ($format) {
             'bibtex' => $this->export->exporterBibTeX($memoire),
-            default  => $this->export->exporterAPA($memoire),
+            default => $this->export->exporterAPA($memoire),
         };
 
         return $this->export->telecharger($contenu, $format, $memoire->titre);
@@ -219,16 +219,16 @@ class SearchController extends Controller
     {
         PdfAccessHelper::verifier($memoire, auth()->user());
 
-        if (!Storage::disk('memoires')->exists($memoire->fichier_pdf)) {
+        if (! Storage::disk('memoires')->exists($memoire->fichier_pdf)) {
             abort(404, 'Fichier PDF introuvable.');
         }
 
         $chemin = Storage::disk('memoires')->path($memoire->fichier_pdf);
 
         return response()->file($chemin, [
-            'Content-Type'           => 'application/pdf',
-            'Content-Disposition'    => 'inline; filename="' . Str::slug($memoire->titre) . '.pdf"',
-            'Cache-Control'          => 'private, no-cache, no-store',
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.Str::slug($memoire->titre).'.pdf"',
+            'Cache-Control' => 'private, no-cache, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
@@ -253,7 +253,7 @@ class SearchController extends Controller
      */
     private function verifierAccesTelecharger(Memoire $memoire): void
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             abort(401);
         }
 

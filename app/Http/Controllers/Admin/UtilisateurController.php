@@ -37,25 +37,25 @@ class UtilisateurController extends Controller
     {
         DB::transaction(function () use ($request) {
             $user = User::create([
-                'nom'               => $request->nom,
-                'prenom'            => $request->prenom,
-                'email'             => $request->email,
-                'password'          => Hash::make($request->password),
-                'role'              => $request->role,
+                'nom' => $request->nom,
+                'prenom' => $request->prenom,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => $request->role,
                 'email_verified_at' => now(),
             ]);
 
             if ($user->isEnseignant()) {
                 Enseignant::create([
-                    'user_id'    => $user->id,
-                    'grade'      => $request->grade,
+                    'user_id' => $user->id,
+                    'grade' => $request->grade,
                     'specialite' => $request->specialite,
                 ]);
             } elseif ($user->isEtudiant()) {
                 Etudiant::create([
-                    'user_id'         => $user->id,
-                    'filiere_id'      => $request->filiere_id,
-                    'matricule'       => $request->matricule,
+                    'user_id' => $user->id,
+                    'filiere_id' => $request->filiere_id,
+                    'matricule' => $request->matricule,
                     'annee_promotion' => $request->annee_promotion ?? date('Y'),
                 ]);
             }

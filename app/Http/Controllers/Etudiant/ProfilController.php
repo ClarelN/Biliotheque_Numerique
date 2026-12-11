@@ -10,7 +10,7 @@ class ProfilController extends Controller
 {
     public function show()
     {
-        $user     = auth()->user();
+        $user = auth()->user();
         $etudiant = $user->etudiant->load('filiere');
 
         return view('etudiant.profil', compact('user', 'etudiant'));

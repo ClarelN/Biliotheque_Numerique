@@ -24,7 +24,7 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request)
     {
-        if (!Auth::attempt($request->only('email', 'password'))) {
+        if (! Auth::attempt($request->only('email', 'password'))) {
             return back()->withErrors(['email' => 'Identifiants incorrects.'])->withInput();
         }
 
@@ -33,8 +33,8 @@ class AuthController extends Controller
 
         return match ($user->role) {
             'administrateur' => redirect()->intended('/admin/dashboard'),
-            'enseignant'     => redirect()->intended('/enseignant/dashboard'),
-            default          => redirect()->intended('/etudiant/dashboard'),
+            'enseignant' => redirect()->intended('/enseignant/dashboard'),
+            default => redirect()->intended('/etudiant/dashboard'),
         };
     }
 
@@ -58,25 +58,25 @@ class AuthController extends Controller
     {
         $user = DB::transaction(function () use ($request) {
             $user = User::create([
-                'nom'               => $request->nom,
-                'prenom'            => $request->prenom,
-                'email'             => $request->email,
-                'password'          => Hash::make($request->password),
-                'role'              => $request->role,
+                'nom' => $request->nom,
+                'prenom' => $request->prenom,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => $request->role,
                 'email_verified_at' => now(),
             ]);
 
             if ($request->role === 'etudiant') {
                 Etudiant::create([
-                    'user_id'         => $user->id,
-                    'filiere_id'      => $request->filiere_id,
-                    'matricule'       => $request->matricule,
+                    'user_id' => $user->id,
+                    'filiere_id' => $request->filiere_id,
+                    'matricule' => $request->matricule,
                     'annee_promotion' => $request->annee_promotion,
                 ]);
             } elseif ($request->role === 'enseignant') {
                 Enseignant::create([
-                    'user_id'    => $user->id,
-                    'grade'      => $request->grade,
+                    'user_id' => $user->id,
+                    'grade' => $request->grade,
                     'specialite' => $request->specialite,
                 ]);
             }
@@ -89,7 +89,7 @@ class AuthController extends Controller
 
         return match ($user->role) {
             'enseignant' => redirect('/enseignant/dashboard'),
-            default      => redirect('/etudiant/dashboard'),
+            default => redirect('/etudiant/dashboard'),
         };
     }
 
@@ -98,39 +98,39 @@ class AuthController extends Controller
     public function apiRegister(Request $request)
     {
         $request->validate([
-            'nom'        => 'required|string|max:100',
-            'prenom'     => 'required|string|max:100',
-            'email'      => 'required|email|unique:users,email',
-            'password'   => 'required|min:8',
-            'role'       => 'required|in:etudiant,enseignant,administrateur',
+            'nom' => 'required|string|max:100',
+            'prenom' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:8',
+            'role' => 'required|in:etudiant,enseignant,administrateur',
             'filiere_id' => 'required_if:role,etudiant|exists:filieres,id',
-            'matricule'  => 'required_if:role,etudiant|string|max:50',
+            'matricule' => 'required_if:role,etudiant|string|max:50',
             'annee_promotion' => 'required_if:role,etudiant|integer',
-            'grade'      => 'nullable|string|max:100',
+            'grade' => 'nullable|string|max:100',
             'specialite' => 'nullable|string|max:150',
         ]);
 
         $user = User::create([
-            'nom'               => $request->nom,
-            'prenom'            => $request->prenom,
-            'email'             => $request->email,
-            'password'          => Hash::make($request->password),
-            'role'              => $request->role,
+            'nom' => $request->nom,
+            'prenom' => $request->prenom,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => $request->role,
             'email_verified_at' => now(),
         ]);
 
         if ($user->isEtudiant()) {
             $filiere = Filiere::find($request->filiere_id);
             Etudiant::create([
-                'user_id'          => $user->id,
-                'filiere_id'       => $request->filiere_id,
-                'matricule'        => $request->matricule,
-                'annee_promotion'  => $request->annee_promotion ?? date('Y'),
+                'user_id' => $user->id,
+                'filiere_id' => $request->filiere_id,
+                'matricule' => $request->matricule,
+                'annee_promotion' => $request->annee_promotion ?? date('Y'),
             ]);
         } elseif ($user->isEnseignant()) {
             Enseignant::create([
-                'user_id'    => $user->id,
-                'grade'      => $request->grade,
+                'user_id' => $user->id,
+                'grade' => $request->grade,
                 'specialite' => $request->specialite,
             ]);
         }
@@ -143,13 +143,13 @@ class AuthController extends Controller
     public function apiLogin(Request $request)
     {
         $request->validate([
-            'email'    => 'required|email',
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
         $token = JWTAuth::attempt($request->only('email', 'password'));
 
-        if (!$token) {
+        if (! $token) {
             return response()->json(['message' => 'Identifiants incorrects.'], 401);
         }
 

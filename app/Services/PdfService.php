@@ -11,7 +11,7 @@ class PdfService
 {
     public function stocker(UploadedFile $fichier, string $titre): string
     {
-        $nom = Str::slug($titre) . '_' . time() . '.pdf';
+        $nom = Str::slug($titre).'_'.time().'.pdf';
         $chemin = $fichier->storeAs('', $nom, 'memoires');
 
         return $chemin;
@@ -20,7 +20,7 @@ class PdfService
     public function estValide(UploadedFile $fichier): bool
     {
         $handle = fopen($fichier->getRealPath(), 'rb');
-        if (!$handle) {
+        if (! $handle) {
             return false;
         }
         $entete = fread($handle, 4);

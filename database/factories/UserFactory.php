@@ -17,13 +17,13 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'nom'               => fake()->lastName(),
-            'prenom'            => fake()->firstName(),
-            'email'             => fake()->unique()->safeEmail(),
+            'nom' => fake()->lastName(),
+            'prenom' => fake()->firstName(),
+            'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password'          => static::$password ??= Hash::make('password'),
-            'role'              => 'etudiant',
-            'remember_token'    => Str::random(10),
+            'password' => static::$password ??= Hash::make('password'),
+            'role' => 'etudiant',
+            'remember_token' => Str::random(10),
         ];
     }
 

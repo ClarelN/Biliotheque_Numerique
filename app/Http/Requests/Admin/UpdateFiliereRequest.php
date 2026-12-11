@@ -16,7 +16,7 @@ class UpdateFiliereRequest extends FormRequest
         $filiereId = $this->route('filiere')?->id;
 
         return [
-            'nom'         => ['required', 'string', 'max:100', 'unique:filieres,nom,' . $filiereId],
+            'nom' => ['required', 'string', 'max:100', 'unique:filieres,nom,'.$filiereId],
             'description' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -25,7 +25,7 @@ class UpdateFiliereRequest extends FormRequest
     {
         return [
             'nom.required' => 'Le nom de la filière est obligatoire.',
-            'nom.unique'   => 'Cette filière existe déjà.',
+            'nom.unique' => 'Cette filière existe déjà.',
         ];
     }
 }

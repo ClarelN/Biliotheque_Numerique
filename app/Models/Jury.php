@@ -16,9 +16,11 @@ class Jury extends Pivot
         'role_jury',
     ];
 
-    const ROLE_PRESIDENT   = 'president';
-    const ROLE_RAPPORTEUR  = 'rapporteur';
-    const ROLE_MEMBRE      = 'membre';
+    const ROLE_PRESIDENT = 'president';
+
+    const ROLE_RAPPORTEUR = 'rapporteur';
+
+    const ROLE_MEMBRE = 'membre';
 
     public function enseignant()
     {

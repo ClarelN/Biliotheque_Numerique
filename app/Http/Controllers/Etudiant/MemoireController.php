@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Etudiant\StoreMemoireRequest;
 use App\Http\Requests\Etudiant\UpdateVersionRequest;
 use App\Jobs\VerifierConformiteMemoireJob;
+use App\Models\Consultation;
 use App\Models\Enseignant;
 use App\Models\Filiere;
-use App\Models\Consultation;
 use App\Models\Memoire;
 use App\Models\MotCle;
 use App\Models\User;
@@ -37,7 +37,7 @@ class MemoireController extends Controller
     public function create()
     {
         $enseignants = Enseignant::with('user')->get()->sortBy(fn (Enseignant $e) => $e->user->nom);
-        $filieres    = Filiere::orderBy('nom')->get();
+        $filieres = Filiere::orderBy('nom')->get();
 
         return view('etudiant.memoires.create', compact('enseignants', 'filieres'));
     }
@@ -56,24 +56,24 @@ class MemoireController extends Controller
             $etudiant = auth()->user()->etudiant;
 
             $memoire = Memoire::create([
-                'titre'        => $request->titre,
-                'resume'       => $request->resume,
-                'annee'        => $request->annee,
-                'langue'       => $request->langue,
-                'visibilite'   => $request->visibilite,
-                'statut'       => Memoire::STATUT_EN_ATTENTE,
-                'fichier_pdf'  => $cheminPdf,
-                'date_depot'   => now(),
-                'etudiant_id'  => $etudiant->id,
+                'titre' => $request->titre,
+                'resume' => $request->resume,
+                'annee' => $request->annee,
+                'langue' => $request->langue,
+                'visibilite' => $request->visibilite,
+                'statut' => Memoire::STATUT_EN_ATTENTE,
+                'fichier_pdf' => $cheminPdf,
+                'date_depot' => now(),
+                'etudiant_id' => $etudiant->id,
                 'enseignant_id' => $request->enseignant_id,
-                'filiere_id'   => $request->filiere_id,
+                'filiere_id' => $request->filiere_id,
             ]);
 
             Version::create([
-                'memoire_id'  => $memoire->id,
-                'numero'      => 1,
+                'memoire_id' => $memoire->id,
+                'numero' => 1,
                 'fichier_pdf' => $cheminPdf,
-                'date_maj'    => now(),
+                'date_maj' => now(),
                 'commentaire' => 'Dépôt initial',
             ]);
 
@@ -125,16 +125,16 @@ class MemoireController extends Controller
             $nouveauNumero = $memoire->versions()->max('numero') + 1;
 
             $version = Version::create([
-                'memoire_id'  => $memoire->id,
-                'numero'      => $nouveauNumero,
+                'memoire_id' => $memoire->id,
+                'numero' => $nouveauNumero,
                 'fichier_pdf' => $cheminPdf,
-                'date_maj'    => now(),
+                'date_maj' => now(),
                 'commentaire' => $request->commentaire,
             ]);
 
             $memoire->update([
                 'fichier_pdf' => $cheminPdf,
-                'statut'      => Memoire::STATUT_EN_ATTENTE,
+                'statut' => Memoire::STATUT_EN_ATTENTE,
             ]);
 
             $admins = User::where('role', 'administrateur')->get();
@@ -177,7 +177,7 @@ class MemoireController extends Controller
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,
-            Str::slug($memoire->titre) . '.pdf'
+            Str::slug($memoire->titre).'.pdf'
         );
     }
 
@@ -187,11 +187,11 @@ class MemoireController extends Controller
      */
     private function controlerPdf(UploadedFile $fichier, PdfService $pdfService): ?string
     {
-        if (!$pdfService->estValide($fichier)) {
+        if (! $pdfService->estValide($fichier)) {
             return 'Le fichier PDF est corrompu ou invalide.';
         }
 
-        if (!$pdfService->contientDuTexte($fichier)) {
+        if (! $pdfService->contientDuTexte($fichier)) {
             return 'Le PDF ne contient pas de texte sélectionnable (document scanné sans OCR).';
         }
 

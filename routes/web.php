@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\SearchController;
-use App\Http\Controllers\Etudiant;
-use App\Http\Controllers\Enseignant;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Enseignant;
+use App\Http\Controllers\Etudiant;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 // ─── Redirection racine ───────────────────────────────────────────────────────

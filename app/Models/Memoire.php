@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 
 class Memoire extends Model
@@ -13,13 +14,19 @@ class Memoire extends Model
     protected $table = 'memoires';
 
     const STATUT_EN_ATTENTE = 'en_attente';
-    const STATUT_PRE_VALIDE = 'pre_valide';
-    const STATUT_VALIDE     = 'valide';
-    const STATUT_REJETE     = 'rejete';
-    const STATUT_PUBLIE     = 'publie';
 
-    const VISIBILITE_PUBLIC    = 'public';
-    const VISIBILITE_PRIVE     = 'prive';
+    const STATUT_PRE_VALIDE = 'pre_valide';
+
+    const STATUT_VALIDE = 'valide';
+
+    const STATUT_REJETE = 'rejete';
+
+    const STATUT_PUBLIE = 'publie';
+
+    const VISIBILITE_PUBLIC = 'public';
+
+    const VISIBILITE_PRIVE = 'prive';
+
     const VISIBILITE_RESTREINT = 'restreint';
 
     protected $fillable = [
@@ -40,7 +47,7 @@ class Memoire extends Model
     protected function casts(): array
     {
         return [
-            'date_depot'      => 'date',
+            'date_depot' => 'date',
             'date_validation' => 'date',
         ];
     }
@@ -191,13 +198,13 @@ class Memoire extends Model
         $this->loadMissing(['etudiant.user', 'encadreur.user', 'motsCles']);
 
         return array_map([self::class, 'replier'], [
-            'id'        => (string) $this->id,
-            'titre'     => $this->titre,
-            'resume'    => $this->resume,
-            'auteur'    => trim($this->etudiant?->user?->prenom . ' ' . $this->etudiant?->user?->nom),
-            'encadreur' => trim($this->encadreur?->user?->prenom . ' ' . $this->encadreur?->user?->nom),
+            'id' => (string) $this->id,
+            'titre' => $this->titre,
+            'resume' => $this->resume,
+            'auteur' => trim($this->etudiant?->user?->prenom.' '.$this->etudiant?->user?->nom),
+            'encadreur' => trim($this->encadreur?->user?->prenom.' '.$this->encadreur?->user?->nom),
             'mots_cles' => $this->motsCles->pluck('libelle')->join(' '),
-            'annee'     => (string) $this->annee,
+            'annee' => (string) $this->annee,
         ]);
     }
 
@@ -214,7 +221,7 @@ class Memoire extends Model
 
     public static function replier(?string $texte): string
     {
-        return mb_strtolower(\Illuminate\Support\Str::ascii((string) $texte));
+        return mb_strtolower(Str::ascii((string) $texte));
     }
 
     public function shouldBeSearchable(): bool

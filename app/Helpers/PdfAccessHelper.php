@@ -23,7 +23,7 @@ class PdfAccessHelper
             $enseignant = $user->enseignant;
             if ($enseignant) {
                 $estEncadreur = $memoire->enseignant_id === $enseignant->id;
-                $estJury      = $memoire->jury()->where('enseignant_id', $enseignant->id)->exists();
+                $estJury = $memoire->jury()->where('enseignant_id', $enseignant->id)->exists();
                 if ($estEncadreur || $estJury) {
                     return;
                 }
@@ -44,7 +44,7 @@ class PdfAccessHelper
         }
 
         // Visibilité restreinte — connecté uniquement
-        if ($memoire->visibilite === Memoire::VISIBILITE_RESTREINT && !$user) {
+        if ($memoire->visibilite === Memoire::VISIBILITE_RESTREINT && ! $user) {
             abort(403, 'Accès réservé aux membres connectés.');
         }
 

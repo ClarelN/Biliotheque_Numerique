@@ -37,7 +37,7 @@ class ValidationTest extends TestCase
 
         $this->actingAs($this->administrateur())
             ->post(route('admin.validations.decider', $memoire), [
-                'decision'    => 'approuve',
+                'decision' => 'approuve',
                 'commentaire' => 'Travail conforme.',
             ])
             ->assertRedirect(route('admin.validations.index'));

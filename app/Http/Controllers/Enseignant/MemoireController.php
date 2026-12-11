@@ -15,7 +15,7 @@ class MemoireController extends Controller
     public function index(Request $request)
     {
         $enseignant = auth()->user()->enseignant;
-        $query      = $enseignant->memoires()->with(['etudiant.user', 'filiere', 'validation']);
+        $query = $enseignant->memoires()->with(['etudiant.user', 'filiere', 'validation']);
 
         if ($request->filled('statut')) {
             $query->where('statut', $request->statut);
@@ -42,11 +42,11 @@ class MemoireController extends Controller
 
     public function show(Memoire $memoire)
     {
-        $enseignant  = auth()->user()->enseignant;
+        $enseignant = auth()->user()->enseignant;
         $estEncadreur = $memoire->enseignant_id === $enseignant->id;
-        $estJury      = $enseignant->memoiresJury()->where('memoire_id', $memoire->id)->exists();
+        $estJury = $enseignant->memoiresJury()->where('memoire_id', $memoire->id)->exists();
 
-        if (!$estEncadreur && !$estJury) {
+        if (! $estEncadreur && ! $estJury) {
             abort(403);
         }
 
@@ -61,10 +61,10 @@ class MemoireController extends Controller
     public function lire(Memoire $memoire): View
     {
         $enseignant = auth()->user()->enseignant;
-        $aAcces     = $memoire->enseignant_id === $enseignant->id
+        $aAcces = $memoire->enseignant_id === $enseignant->id
             || $memoire->jury()->where('enseignant_id', $enseignant->id)->exists();
 
-        if (!$aAcces) {
+        if (! $aAcces) {
             abort(403);
         }
 
@@ -78,11 +78,11 @@ class MemoireController extends Controller
 
     public function telecharger(Memoire $memoire, PdfService $pdfService)
     {
-        $enseignant  = auth()->user()->enseignant;
+        $enseignant = auth()->user()->enseignant;
         $estEncadreur = $memoire->enseignant_id === $enseignant->id;
-        $estJury      = $enseignant->memoiresJury()->where('memoire_id', $memoire->id)->exists();
+        $estJury = $enseignant->memoiresJury()->where('memoire_id', $memoire->id)->exists();
 
-        if (!$estEncadreur && !$estJury) {
+        if (! $estEncadreur && ! $estJury) {
             abort(403);
         }
 
@@ -90,7 +90,7 @@ class MemoireController extends Controller
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,
-            Str::slug($memoire->titre) . '.pdf'
+            Str::slug($memoire->titre).'.pdf'
         );
     }
 }

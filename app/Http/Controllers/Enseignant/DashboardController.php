@@ -13,9 +13,9 @@ class DashboardController extends Controller
 
         $stats = [
             'total_encadres' => $enseignant->memoires()->count(),
-            'en_attente'     => $enseignant->memoires()->where('statut', Memoire::STATUT_EN_ATTENTE)->count(),
-            'publies'        => $enseignant->memoires()->where('statut', Memoire::STATUT_PUBLIE)->count(),
-            'jury'           => $enseignant->memoiresJury()->count(),
+            'en_attente' => $enseignant->memoires()->where('statut', Memoire::STATUT_EN_ATTENTE)->count(),
+            'publies' => $enseignant->memoires()->where('statut', Memoire::STATUT_PUBLIE)->count(),
+            'jury' => $enseignant->memoiresJury()->count(),
         ];
 
         $derniersMemoires = $enseignant->memoires()

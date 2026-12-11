@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Log;
 
 class TraiterMemoiresEnAttente extends Command
 {
-    protected $signature   = 'memoires:traiter-en-attente';
+    protected $signature = 'memoires:traiter-en-attente';
+
     protected $description = 'Relance la vérification des mémoires bloqués depuis plus de 48h';
 
     public function handle(): int

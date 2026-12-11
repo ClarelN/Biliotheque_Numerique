@@ -15,8 +15,7 @@ class MemoireEnAttenteAdminNotification extends Notification
     public function __construct(
         public Memoire $memoire,
         public ConformiteRapport $rapport
-    ) {
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {
@@ -25,8 +24,8 @@ class MemoireEnAttenteAdminNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $details   = $this->rapport->details ?? [];
-        $pointsForts  = [];
+        $details = $this->rapport->details ?? [];
+        $pointsForts = [];
         $pointsFaibles = [];
 
         foreach ($details as $critere => $info) {
@@ -38,31 +37,31 @@ class MemoireEnAttenteAdminNotification extends Notification
         }
 
         $mail = (new MailMessage)
-            ->subject('Dossier à examiner — score ' . $this->rapport->score_total . '/100')
+            ->subject('Dossier à examiner — score '.$this->rapport->score_total.'/100')
             ->greeting('Bonjour,')
             ->line('Un mémoire nécessite votre examen manuel.')
-            ->line('**Titre :** ' . $this->memoire->titre)
-            ->line('**Score de conformité :** ' . $this->rapport->score_total . '/100');
+            ->line('**Titre :** '.$this->memoire->titre)
+            ->line('**Score de conformité :** '.$this->rapport->score_total.'/100');
 
-        if (!empty($pointsForts)) {
-            $mail->line('**Points conformes :** ' . implode(', ', $pointsForts));
+        if (! empty($pointsForts)) {
+            $mail->line('**Points conformes :** '.implode(', ', $pointsForts));
         }
-        if (!empty($pointsFaibles)) {
-            $mail->line('**Points à vérifier :** ' . implode(', ', $pointsFaibles));
+        if (! empty($pointsFaibles)) {
+            $mail->line('**Points à vérifier :** '.implode(', ', $pointsFaibles));
         }
 
         return $mail
-            ->action('Examiner le dossier', url('/admin/validations/' . $this->memoire->id))
+            ->action('Examiner le dossier', url('/admin/validations/'.$this->memoire->id))
             ->salutation('L\'équipe GED Académique');
     }
 
     public function toArray(object $notifiable): array
     {
         return [
-            'type'       => 'en_attente_admin',
+            'type' => 'en_attente_admin',
             'memoire_id' => $this->memoire->id,
-            'score'      => $this->rapport->score_total,
-            'message'    => 'Dossier à examiner : ' . $this->memoire->titre . ' (score : ' . $this->rapport->score_total . '/100).',
+            'score' => $this->rapport->score_total,
+            'message' => 'Dossier à examiner : '.$this->memoire->titre.' (score : '.$this->rapport->score_total.'/100).',
         ];
     }
 }

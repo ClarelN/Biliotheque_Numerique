@@ -21,7 +21,7 @@ class SimilariteService
         $texte = mb_strtolower($texte);
         $texte = preg_replace('/[^a-zàâäéèêëîïôùûüç\s]/u', ' ', $texte);
         $tokens = preg_split('/\s+/', $texte, -1, PREG_SPLIT_NO_EMPTY);
-        $tokens = array_filter($tokens, fn ($t) => strlen($t) > 2 && !in_array($t, $this->stopwords));
+        $tokens = array_filter($tokens, fn ($t) => strlen($t) > 2 && ! in_array($t, $this->stopwords));
         $tokens = array_values($tokens);
 
         if (empty($tokens)) {
@@ -54,8 +54,8 @@ class SimilariteService
             $a = $v1[$terme] ?? 0.0;
             $b = $v2[$terme] ?? 0.0;
             $produit += $a * $b;
-            $norme1  += $a * $a;
-            $norme2  += $b * $b;
+            $norme1 += $a * $a;
+            $norme2 += $b * $b;
         }
 
         $denominateur = sqrt($norme1) * sqrt($norme2);
