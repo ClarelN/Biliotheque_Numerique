@@ -1,0 +1,23 @@
+# Base MySQL de développement. Les identifiants correspondent à .env.example.
+#   docker compose up -d
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bibnum
+      MYSQL_USER: bibnum
+      MYSQL_PASSWORD: bibnum
+      MYSQL_ROOT_PASSWORD: racine
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pracine"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  mysql:

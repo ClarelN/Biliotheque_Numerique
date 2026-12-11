@@ -1,0 +1,73 @@
+stages:
+  - controle
+  - tests
+  - build
+
+default:
+  interruptible: true
+
+.php:
+  image: php:8.3-cli
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip libzip-dev libicu-dev > /dev/null
+    - docker-php-ext-install -j"$(nproc)" pdo_mysql zip intl bcmath > /dev/null
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --no-progress --prefer-dist
+  cache:
+    key:
+      files: [composer.lock]
+    paths: [vendor/]
+
+style:
+  extends: .php
+  stage: controle
+  script:
+    - vendor/bin/pint --test
+
+audit:
+  extends: .php
+  stage: controle
+  script:
+    - composer audit
+  allow_failure: true
+
+phpunit:
+  extends: .php
+  stage: tests
+  services:
+    - name: mysql:8.0
+      alias: mysql
+  variables:
+    MYSQL_DATABASE: bibnum_test
+    MYSQL_USER: bibnum
+    MYSQL_PASSWORD: bibnum
+    MYSQL_ROOT_PASSWORD: racine
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    DB_DATABASE: bibnum_test
+    DB_USERNAME: bibnum
+    DB_PASSWORD: bibnum
+  script:
+    - cp .env.example .env
+    - php artisan key:generate
+    - php artisan jwt:secret --force
+    - php artisan test --log-junit rapport-tests.xml
+  artifacts:
+    when: always
+    reports:
+      junit: rapport-tests.xml
+
+assets:
+  stage: build
+  image: node:20
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npm run build
+  artifacts:
+    paths: [public/build/]
+    expire_in: 1 week
