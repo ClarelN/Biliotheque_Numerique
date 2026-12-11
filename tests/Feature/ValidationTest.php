@@ -68,7 +68,7 @@ class ValidationTest extends TestCase
         $this->actingAs($this->administrateur())
             ->get(route('admin.statistiques'))
             ->assertOk()
-            ->assertViewHas('depotsParMois', fn (array $mois) => count($mois) === 12)
-            ->assertViewHas('parStatut');
+            ->assertViewHas('depotsParMois', fn ($mois) => count($mois) === 12)
+            ->assertViewHas('synthese');
     }
 }

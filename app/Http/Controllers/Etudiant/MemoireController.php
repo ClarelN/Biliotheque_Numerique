@@ -8,6 +8,7 @@ use App\Http\Requests\Etudiant\UpdateVersionRequest;
 use App\Jobs\VerifierConformiteMemoireJob;
 use App\Models\Enseignant;
 use App\Models\Filiere;
+use App\Models\Consultation;
 use App\Models\Memoire;
 use App\Models\MotCle;
 use App\Models\User;
@@ -159,6 +160,8 @@ class MemoireController extends Controller
         $memoire->load(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles']);
         $streamUrl = route('search.stream', $memoire);
 
+        Consultation::noter($memoire, Consultation::LECTURE, auth()->user());
+
         return view('memoires.lire', compact('memoire', 'streamUrl'));
     }
 
@@ -169,6 +172,8 @@ class MemoireController extends Controller
         if ($memoire->etudiant_id !== $etudiant->id) {
             abort(403);
         }
+
+        Consultation::noter($memoire, Consultation::TELECHARGEMENT, auth()->user());
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,

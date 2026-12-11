@@ -73,6 +73,7 @@ Route::prefix('admin')->middleware(['auth', 'role:administrateur'])->name('admin
 
     Route::get('/statistiques', [Admin\StatistiqueController::class, 'index'])->name('statistiques');
     Route::get('/statistiques/data', [Admin\StatistiqueController::class, 'data'])->name('statistiques.data');
+    Route::post('/statistiques/actualiser', [Admin\StatistiqueController::class, 'actualiser'])->name('statistiques.actualiser');
 
     Route::get('/validations', [Admin\ValidationController::class, 'index'])->name('validations.index');
     Route::get('/validations/historique', [Admin\ValidationController::class, 'historique'])->name('validations.historique');

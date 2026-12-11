@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ValiderMemoireRequest;
+use App\Models\Consultation;
 use App\Models\Memoire;
 use App\Models\Validation;
 use App\Notifications\MemoireRejeteNotification;
@@ -102,11 +103,15 @@ class ValidationController extends Controller
         $memoire->load(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles']);
         $streamUrl = route('search.stream', $memoire);
 
+        Consultation::noter($memoire, Consultation::LECTURE, auth()->user());
+
         return view('memoires.lire', compact('memoire', 'streamUrl'));
     }
 
     public function telecharger(Memoire $memoire, PdfService $pdfService)
     {
+        Consultation::noter($memoire, Consultation::TELECHARGEMENT, auth()->user());
+
         return $pdfService->telecharger(
             $memoire->fichier_pdf,
             Str::slug($memoire->titre) . '.pdf'

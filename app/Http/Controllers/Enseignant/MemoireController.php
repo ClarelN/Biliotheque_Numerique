@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Enseignant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Consultation;
 use App\Models\Memoire;
 use App\Services\PdfService;
 use Illuminate\Http\Request;
@@ -70,6 +71,8 @@ class MemoireController extends Controller
         $memoire->load(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles']);
         $streamUrl = route('search.stream', $memoire);
 
+        Consultation::noter($memoire, Consultation::LECTURE, auth()->user());
+
         return view('memoires.lire', compact('memoire', 'streamUrl'));
     }
 
@@ -82,6 +85,8 @@ class MemoireController extends Controller
         if (!$estEncadreur && !$estJury) {
             abort(403);
         }
+
+        Consultation::noter($memoire, Consultation::TELECHARGEMENT, auth()->user());
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,

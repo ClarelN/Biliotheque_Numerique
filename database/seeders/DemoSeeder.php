@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Entrepot\Alimentation;
 use App\Models\ConformiteRapport;
 use App\Models\Enseignant;
 use App\Models\Etudiant;
@@ -216,6 +217,41 @@ class DemoSeeder extends Seeder
 
         $this->makeNotif($ens1, 'depot', 'L\'étudiant Sophie Martin a déposé un nouveau mémoire que vous encadrez.');
         $this->makeNotif($ens2User, 'depot', 'L\'étudiant Moussa Traoré a déposé un nouveau mémoire que vous encadrez.');
+
+        $this->consultationsDeDemonstration();
+        app(Alimentation::class)->executer();
+    }
+
+    /**
+     * Dix mois de lectures et téléchargements sur les mémoires publiés,
+     * tirés avec une graine fixe pour obtenir les mêmes données à chaque
+     * installation.
+     */
+    private function consultationsDeDemonstration(): void
+    {
+        mt_srand(2024);
+        $publies = Memoire::publie()->pluck('id');
+        $profils = ['visiteur', 'visiteur', 'visiteur', 'etudiant', 'etudiant', 'enseignant'];
+        $lignes = [];
+
+        foreach ($publies as $rang => $memoireId) {
+            for ($jour = 300; $jour >= 0; $jour--) {
+                $tirages = mt_rand(0, 100) < (40 - $rang * 12 + intdiv(300 - $jour, 20)) ? mt_rand(1, 3) : 0;
+                for ($i = 0; $i < $tirages; $i++) {
+                    $lignes[] = [
+                        'memoire_id' => $memoireId,
+                        'user_id'    => null,
+                        'type'       => mt_rand(0, 4) === 0 ? 'telechargement' : 'lecture',
+                        'profil'     => $profils[array_rand($profils)],
+                        'created_at' => now()->subDays($jour)->setTime(mt_rand(8, 22), mt_rand(0, 59)),
+                    ];
+                }
+            }
+        }
+
+        foreach (array_chunk($lignes, 500) as $paquet) {
+            DB::table('consultations')->insert($paquet);
+        }
     }
 
     private function makeConformite(Memoire $m, bool $pdf, bool $texte, bool $meta, bool $filiere, float $sim, int $score, string $decision): void
