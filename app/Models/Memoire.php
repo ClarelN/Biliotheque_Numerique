@@ -58,6 +58,11 @@ class Memoire extends Model
         ));
     }
 
+    public function consultations()
+    {
+        return $this->hasMany(Consultation::class);
+    }
+
     public function etudiant()
     {
         return $this->belongsTo(Etudiant::class);
@@ -175,15 +180,41 @@ class Memoire extends Model
         return $query->where('visibilite', self::VISIBILITE_PUBLIC);
     }
 
+    /**
+     * Document indexé : titre, résumé, auteur, encadreur et mots-clés, sans
+     * accents ni majuscules, pour que « reseau » trouve « Réseaux ».
+     * Les recherches passent par Memoire::rechercher(), qui replie la
+     * requête de la même façon.
+     */
     public function toSearchableArray(): array
     {
-        return [
-            'id'     => $this->id,
-            'titre'  => $this->titre,
-            'resume' => $this->resume,
-            'annee'  => $this->annee,
-            'langue' => $this->langue,
-        ];
+        $this->loadMissing(['etudiant.user', 'encadreur.user', 'motsCles']);
+
+        return array_map([self::class, 'replier'], [
+            'id'        => (string) $this->id,
+            'titre'     => $this->titre,
+            'resume'    => $this->resume,
+            'auteur'    => trim($this->etudiant?->user?->prenom . ' ' . $this->etudiant?->user?->nom),
+            'encadreur' => trim($this->encadreur?->user?->prenom . ' ' . $this->encadreur?->user?->nom),
+            'mots_cles' => $this->motsCles->pluck('libelle')->join(' '),
+            'annee'     => (string) $this->annee,
+        ]);
+    }
+
+    protected function makeAllSearchableUsing($query)
+    {
+        return $query->with(['etudiant.user', 'encadreur.user', 'motsCles']);
+    }
+
+    /** Identifiants des mémoires correspondant à la requête, par pertinence. */
+    public static function rechercher(string $requete): array
+    {
+        return static::search(self::replier($requete))->keys()->all();
+    }
+
+    public static function replier(?string $texte): string
+    {
+        return mb_strtolower(\Illuminate\Support\Str::ascii((string) $texte));
     }
 
     public function shouldBeSearchable(): bool

@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Helpers\PdfAccessHelper;
 use App\Models\Enseignant;
 use App\Models\Filiere;
+use App\Models\Consultation;
 use App\Models\Memoire;
-use App\Models\MotCle;
 use App\Services\ExportBibliographiqueService;
 use App\Services\PdfService;
 use Illuminate\Http\Request;
@@ -17,57 +17,139 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SearchController extends Controller
 {
-    public function index(Request $request)
+    private const TRIS = ['pertinence', 'recents', 'consultes'];
+
+    public function index(Request $request): View
     {
         $request->validate([
             'query'         => 'nullable|string|max:200',
             'filiere_id'    => 'nullable|integer',
             'annee'         => 'nullable|integer',
+            'depuis'        => 'nullable|integer',
             'enseignant_id' => 'nullable|integer',
             'langue'        => 'nullable|string|max:50',
             'mot_cle'       => 'nullable|string|max:100',
+            'tri'           => 'nullable|in:' . implode(',', self::TRIS),
         ]);
 
-        $user    = auth()->user();
-        $query   = trim((string) $request->get('query')) ?: null;
-        $builder = Memoire::with(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles'])
+        $user  = auth()->user();
+        $query = trim((string) $request->get('query')) ?: null;
+        $filtres = array_filter($request->only(['filiere_id', 'annee', 'depuis', 'enseignant_id', 'langue', 'mot_cle']), fn ($v) => $v !== null && $v !== '');
+
+        // Sans requête ni filtre : page d'accueil du catalogue.
+        if (!$query && !$filtres && !$request->filled('tri')) {
+            return view('search.accueil', [
+                'recents'  => Memoire::with(['etudiant.user', 'filiere'])->publie()->visiblePar($user)
+                    ->latest('date_validation')->limit(6)->get(),
+                'filieres' => Filiere::withCount(['memoires' => fn ($q) => $q->publie()->visiblePar($user)])
+                    ->orderByDesc('memoires_count')->orderBy('nom')->get(),
+                'total'    => Memoire::publie()->visiblePar($user)->count(),
+            ]);
+        }
+
+        $idsPertinence = $query ? Memoire::rechercher($query) : null;
+
+        $base = fn () => Memoire::query()
             ->publie()
-            ->visiblePar($user);
+            ->visiblePar($user)
+            ->when($idsPertinence !== null, fn ($q) => $q->whereIn('memoires.id', $idsPertinence));
 
-        if ($query) {
-            $ids     = Memoire::search($query)->keys();
-            $builder = $builder->whereIn('id', $ids);
-        }
+        $appliquer = function ($builder, array $sauf = []) use ($filtres) {
+            foreach (array_diff_key($filtres, array_flip($sauf)) as $cle => $valeur) {
+                match ($cle) {
+                    'filiere_id'    => $builder->where('memoires.filiere_id', (int) $valeur),
+                    'annee'         => $builder->where('memoires.annee', (int) $valeur),
+                    'depuis'        => $builder->where('memoires.annee', '>=', (int) $valeur),
+                    'enseignant_id' => $builder->where('memoires.enseignant_id', (int) $valeur),
+                    'langue'        => $builder->where('memoires.langue', $valeur),
+                    'mot_cle'       => $builder->whereHas('motsCles', fn ($q) => $q->where('libelle', $valeur)),
+                };
+            }
 
-        if ($request->filled('filiere_id')) {
-            $builder->deFiliere($request->integer('filiere_id'));
-        }
-        if ($request->filled('annee')) {
-            $builder->deAnnee($request->integer('annee'));
-        }
-        if ($request->filled('enseignant_id')) {
-            $builder->where('enseignant_id', $request->enseignant_id);
-        }
-        if ($request->filled('langue')) {
-            $builder->where('langue', $request->langue);
-        }
-        if ($request->filled('mot_cle')) {
-            $builder->whereHas('motsCles', fn ($q) => $q->where('libelle', $request->mot_cle));
-        }
+            return $builder;
+        };
 
-        $memoires   = $builder->paginate(12)->withQueryString();
-        $filieres   = Filiere::orderBy('nom')->get();
-        $enseignants = Enseignant::with('user')
-            ->whereHas('memoires', fn ($q) => $q->publie())
-            ->get()
-            ->sortBy(fn (Enseignant $e) => $e->user->nom);
-        $annees     = Memoire::publie()->distinct()->orderByDesc('annee')->pluck('annee');
-        $langues    = Memoire::publie()->distinct()->orderBy('langue')->pluck('langue');
-        $motsCles   = MotCle::orderBy('libelle')->get();
+        $tri = $request->get('tri', $query ? 'pertinence' : 'recents');
+        $resultats = $appliquer($base())
+            ->with(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles'])
+            ->withCount([
+                'consultations as lectures_count'        => fn ($q) => $q->where('type', 'lecture'),
+                'consultations as telechargements_count' => fn ($q) => $q->where('type', 'telechargement'),
+            ]);
 
-        return view('search.index', compact(
-            'memoires', 'filieres', 'enseignants', 'annees', 'langues', 'motsCles', 'query'
-        ));
+        match ($tri) {
+            'consultes' => $resultats->orderByDesc('lectures_count')->orderByDesc('annee'),
+            'recents'   => $resultats->orderByDesc('annee')->orderByDesc('date_validation'),
+            default     => $idsPertinence
+                ? $resultats->orderByRaw($this->ordrePertinence($idsPertinence))
+                : $resultats->orderByDesc('annee'),
+        };
+
+        $memoires = $resultats->paginate(10)->withQueryString();
+
+        return view('search.index', [
+            'memoires' => $memoires,
+            'query'    => $query,
+            'tri'      => $query ? $tri : ($tri === 'pertinence' ? 'recents' : $tri),
+            'filtres'  => $filtres,
+            'facettes' => $this->facettes($base, $appliquer),
+            'citations' => $memoires->getCollection()->mapWithKeys(fn (Memoire $m) => [$m->id => [
+                'apa'    => $this->export->exporterAPA($m),
+                'bibtex' => $this->export->exporterBibTeX($m),
+            ]]),
+        ]);
+    }
+
+    public function __construct(private readonly ExportBibliographiqueService $export) {}
+
+    /**
+     * Effectifs par valeur pour chaque critère, calculés sur les résultats
+     * filtrés par les autres critères (comme les facettes de HAL).
+     */
+    private function facettes(\Closure $base, \Closure $appliquer): array
+    {
+        $compter = fn (string $colonne, string $facette) => $appliquer($base(), [$facette, ...($facette === 'annee' ? ['depuis'] : [])])
+            ->select($colonne . ' as valeur')
+            ->selectRaw('count(*) as total')
+            ->groupBy($colonne)
+            ->orderByDesc('total')
+            ->pluck('total', 'valeur');
+
+        $filieres = $compter('memoires.filiere_id', 'filiere_id');
+        $encadreurs = $compter('memoires.enseignant_id', 'enseignant_id')->take(8);
+
+        $motsCles = $appliquer($base(), ['mot_cle'])
+            ->join('memoire_mot_cle as mmc', 'mmc.memoire_id', '=', 'memoires.id')
+            ->join('mots_cles as mc', 'mc.id', '=', 'mmc.mot_cle_id')
+            ->groupBy('mc.libelle')
+            ->selectRaw('mc.libelle as valeur, count(*) as total')
+            ->orderByDesc('total')->orderBy('mc.libelle')
+            ->limit(10)
+            ->pluck('total', 'valeur');
+
+        return [
+            'filiere_id' => Filiere::whereIn('id', $filieres->keys())->pluck('nom', 'id')
+                ->map(fn ($nom, $id) => ['libelle' => $nom, 'total' => $filieres[$id]])
+                ->sortByDesc('total'),
+            'annee' => $compter('memoires.annee', 'annee')->sortKeysDesc()
+                ->map(fn ($total, $annee) => ['libelle' => (string) $annee, 'total' => $total]),
+            'enseignant_id' => Enseignant::with('user')->whereIn('id', $encadreurs->keys())->get()
+                ->mapWithKeys(fn ($e) => [$e->id => ['libelle' => $e->user->prenom . ' ' . $e->user->nom, 'total' => $encadreurs[$e->id]]])
+                ->sortByDesc('total'),
+            'langue' => $compter('memoires.langue', 'langue')
+                ->map(fn ($total, $langue) => ['libelle' => $langue, 'total' => $total]),
+            'mot_cle' => $motsCles->map(fn ($total, $libelle) => ['libelle' => $libelle, 'total' => $total]),
+        ];
+    }
+
+    /** ORDER BY qui respecte l'ordre de pertinence renvoyé par le moteur. */
+    private function ordrePertinence(array $ids): string
+    {
+        $cas = collect($ids)->values()
+            ->map(fn ($id, $rang) => sprintf('WHEN %d THEN %d', (int) $id, $rang))
+            ->implode(' ');
+
+        return "CASE memoires.id {$cas} ELSE " . count($ids) . ' END';
     }
 
     public function show(Memoire $memoire)
@@ -96,12 +178,23 @@ class SearchController extends Controller
             ->limit(4)
             ->get();
 
-        return view('search.show', compact('memoire', 'similaires'));
+        $consultations = $memoire->consultations()
+            ->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
+
+        return view('search.show', [
+            'memoire'       => $memoire,
+            'similaires'    => $similaires,
+            'consultations' => $consultations,
+            'apa'           => $this->export->exporterAPA($memoire),
+            'bibtex'        => $this->export->exporterBibTeX($memoire),
+        ]);
     }
 
     public function telecharger(Memoire $memoire, PdfService $pdfService)
     {
         $this->verifierAccesTelecharger($memoire);
+
+        Consultation::noter($memoire, Consultation::TELECHARGEMENT, auth()->user());
 
         return $pdfService->telecharger(
             $memoire->fichier_pdf,
@@ -109,17 +202,17 @@ class SearchController extends Controller
         );
     }
 
-    public function exporter(Memoire $memoire, string $format, ExportBibliographiqueService $service)
+    public function exporter(Memoire $memoire, string $format)
     {
         $this->verifierAccesTelecharger($memoire);
         $memoire->load(['etudiant.user', 'filiere']);
 
         $contenu = match ($format) {
-            'bibtex' => $service->exporterBibTeX($memoire),
-            default  => $service->exporterAPA($memoire),
+            'bibtex' => $this->export->exporterBibTeX($memoire),
+            default  => $this->export->exporterAPA($memoire),
         };
 
-        return $service->telecharger($contenu, $format, $memoire->titre);
+        return $this->export->telecharger($contenu, $format, $memoire->titre);
     }
 
     public function stream(Memoire $memoire): Response
@@ -147,6 +240,8 @@ class SearchController extends Controller
         $memoire->load(['etudiant.user', 'encadreur.user', 'filiere', 'motsCles']);
 
         $streamUrl = route('search.stream', $memoire);
+
+        Consultation::noter($memoire, Consultation::LECTURE, auth()->user());
 
         return view('memoires.lire', compact('memoire', 'streamUrl'));
     }

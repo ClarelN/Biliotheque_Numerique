@@ -1,15 +1,6 @@
-@props(['label', 'value', 'color' => 'blue', 'icon' => null])
-@php
-  $filets = [
-    'blue' => 'border-blue-400',
-    'emerald' => 'border-emerald-700',
-    'amber' => 'border-amber-600',
-    'red' => 'border-red-700',
-    'sky' => 'border-sky-700',
-    'slate' => 'border-slate-400',
-  ];
-@endphp
-<div {{ $attributes->merge(['class' => 'border-l-4 bg-white px-5 py-4 '.($filets[$color] ?? $filets['blue'])]) }}>
-  <p class="text-sm text-slate-500">{{ $label }}</p>
+@props(['label', 'value', 'color' => null, 'icon' => null, 'detail' => null])
+<div {{ $attributes->merge(['class' => 'rounded-xl bg-papier px-5 py-4']) }}>
+  <p class="text-sm text-slate-600">{{ $label }}</p>
   <p class="mt-1 font-serif text-3xl font-semibold tabular-nums text-slate-900">{{ $value }}</p>
+  @if($detail)<p class="mt-0.5 text-xs text-slate-500">{{ $detail }}</p>@endif
 </div>

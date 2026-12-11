@@ -22,12 +22,42 @@ class CatalogueTest extends TestCase
         $this->get('/')->assertRedirect('/recherche');
     }
 
+    public function test_sans_recherche_le_catalogue_presente_l_accueil(): void
+    {
+        $this->memoire(['titre' => 'Mémoire récent']);
+
+        $this->get(route('search.index'))
+            ->assertOk()
+            ->assertViewIs('search.accueil')
+            ->assertSee('Mémoire récent');
+    }
+
+    public function test_les_facettes_comptent_les_resultats(): void
+    {
+        $this->memoire(['annee' => 2023]);
+        $this->memoire(['annee' => 2024]);
+        $this->memoire(['annee' => 2024]);
+
+        $this->get(route('search.index', ['tri' => 'recents']))
+            ->assertOk()
+            ->assertViewHas('facettes', fn (array $f) => $f['annee']['2024']['total'] === 2 && $f['annee']['2023']['total'] === 1);
+    }
+
+    public function test_chaque_resultat_propose_sa_reference_a_citer(): void
+    {
+        $this->memoire(['titre' => 'Capteurs et réseaux']);
+
+        $this->get(route('search.index', ['tri' => 'recents']))
+            ->assertSee('[Mémoire de fin d&#039;études, Génie Logiciel]', false)
+            ->assertSee('@mastersthesis{', false);
+    }
+
     public function test_le_catalogue_ne_liste_que_les_memoires_publies(): void
     {
         $this->memoire(['titre' => 'Mémoire publié']);
         $this->memoire(['titre' => 'Mémoire en attente', 'statut' => Memoire::STATUT_EN_ATTENTE]);
 
-        $this->get(route('search.index'))
+        $this->get(route('search.index', ['tri' => 'recents']))
             ->assertOk()
             ->assertSee('Mémoire publié')
             ->assertDontSee('Mémoire en attente');
@@ -37,7 +67,7 @@ class CatalogueTest extends TestCase
     {
         $prive = $this->memoire(['titre' => 'Travail confidentiel', 'visibilite' => Memoire::VISIBILITE_PRIVE]);
 
-        $this->get(route('search.index'))->assertDontSee('Travail confidentiel');
+        $this->get(route('search.index', ['tri' => 'recents']))->assertDontSee('Travail confidentiel');
         $this->get(route('search.show', $prive))->assertForbidden();
     }
 

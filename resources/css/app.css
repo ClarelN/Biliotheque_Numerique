@@ -8,8 +8,9 @@
 @source '../**/*.js';
 
 /*
- * Identité « reliure » : le bordeaux des dos de thèses reliées, la dorure
- * des titres frappés, le papier des fiches de catalogue.
+ * Sobriété des archives ouvertes (Google Scholar, HAL) : page blanche,
+ * texte d'abord, une seule couleur de marque (le bordeaux des reliures)
+ * réservée aux liens et aux actions. Aucun filet de couleur décoratif.
  * Les échelles blue/slate de Tailwind sont redéfinies pour que l'ensemble
  * des vues hérite de la palette sans réécrire chaque classe.
  */
@@ -39,9 +40,8 @@
     --color-slate-800: #24261f;
     --color-slate-900: #1a1b16;
 
-    --color-dorure: #a8822f;
-    --color-dorure-clair: #d9c08a;
-    --color-papier: #fbfaf6;
+    --color-papier: #f7f7f5;
+    --color-meta: #3b6e47;
 
     --radius-lg: 4px;
     --radius-xl: 5px;
@@ -51,7 +51,7 @@
 
 @layer base {
     html {
-        background-color: var(--color-slate-100);
+        background-color: #fff;
         color: var(--color-slate-800);
         -webkit-font-smoothing: antialiased;
     }
@@ -65,8 +65,13 @@
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-dorure);
+        outline: 2px solid var(--color-blue-400);
         outline-offset: 2px;
+    }
+
+    input[type='radio'],
+    input[type='checkbox'] {
+        accent-color: var(--color-blue-400);
     }
 
     select {
@@ -76,6 +81,10 @@
         background-repeat: no-repeat;
         background-size: 1rem;
         padding-right: 2.25rem;
+    }
+
+    dialog::backdrop {
+        background: rgb(26 27 22 / 0.45);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -89,97 +98,74 @@
 }
 
 @layer components {
-    /* Bandeau de tête : dos de reliure avec filet doré. */
-    .reliure {
-        background-color: var(--color-blue-600);
-        background-image: linear-gradient(
-            to bottom,
-            transparent calc(100% - 4px),
-            var(--color-dorure) calc(100% - 4px),
-            var(--color-dorure) calc(100% - 3px),
-            transparent calc(100% - 3px)
-        );
-        color: #f3e9e1;
-    }
-
-    .reliure a:hover {
-        color: #fff;
-    }
-
     .nav-lien {
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.5rem 0.25rem;
+        padding: 0.4rem 0.7rem;
         font-size: 0.875rem;
-        color: #e5d3cf;
-        border-bottom: 2px solid transparent;
+        color: var(--color-slate-600);
+        border-radius: 9999px;
         white-space: nowrap;
     }
 
-    .nav-lien[aria-current='page'] {
-        color: #fff;
-        border-bottom-color: var(--color-dorure-clair);
-    }
-
-    /* Fiche de catalogue : carton ligné, trou de tringle, cote en marge. */
-    .fiche {
-        position: relative;
-        background-color: var(--color-papier);
-        background-image: repeating-linear-gradient(
-            to bottom,
-            transparent 0,
-            transparent 27px,
-            #e7e3d8 27px,
-            #e7e3d8 28px
-        );
-        background-position: 0 3.25rem;
-        border: 1px solid #ddd8cb;
-        border-top: 3px solid var(--color-blue-400);
-        border-radius: 2px;
-        box-shadow: 0 1px 0 #d4cfc2;
-    }
-
-    .fiche::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        bottom: 0.6rem;
-        width: 0.9rem;
-        height: 0.9rem;
-        margin-left: -0.45rem;
-        border-radius: 9999px;
+    .nav-lien:hover {
         background: var(--color-slate-100);
-        box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+        color: var(--color-slate-900);
+    }
+
+    .nav-lien[aria-current='page'] {
+        background: var(--color-blue-50);
+        color: var(--color-blue-500);
+        font-weight: 600;
+    }
+
+    /* Champ de recherche principal, arrondi comme celui des moteurs savants. */
+    .recherche {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        border: 1px solid var(--color-slate-300);
+        border-radius: 9999px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgb(26 27 22 / 0.08);
+    }
+
+    .recherche:focus-within {
+        border-color: var(--color-slate-400);
+        box-shadow: 0 1px 6px rgb(26 27 22 / 0.18);
+    }
+
+    .recherche input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        padding: 0.7rem 0 0.7rem 1.25rem;
+        font-size: 1rem;
+        outline: none;
     }
 
     .cote {
-        font-family: var(--font-serif);
         font-size: 0.8125rem;
         font-variant-numeric: tabular-nums;
-        color: var(--color-blue-400);
-        letter-spacing: 0.02em;
+        color: var(--color-slate-500);
     }
 
-    /* Tampon de statut : encre appliquée légèrement de travers. */
-    .tampon {
+    /* Statut : pastille de texte, sans bordure. */
+    .statut {
         display: inline-flex;
         align-items: center;
-        gap: 0.3rem;
-        padding: 0.15rem 0.55rem;
+        padding: 0.1rem 0.6rem;
         font-size: 0.75rem;
-        font-weight: 650;
-        border: 1.5px solid currentColor;
-        border-radius: 3px;
-        transform: rotate(-1.5deg);
-        background: transparent;
+        font-weight: 600;
+        border-radius: 9999px;
         white-space: nowrap;
     }
 
     .champ {
         width: 100%;
         background-color: #fff;
-        border: 1px solid var(--color-slate-200);
+        border: 1px solid var(--color-slate-300);
         border-radius: var(--radius-xl);
         padding: 0.65rem 0.85rem;
         font-size: 0.875rem;
@@ -188,14 +174,26 @@
 
     .champ:focus {
         outline: none;
-        border-color: var(--color-blue-300);
-        box-shadow: 0 0 0 3px var(--color-blue-50);
+        border-color: var(--color-slate-500);
+        box-shadow: 0 0 0 3px var(--color-slate-100);
     }
-}
 
-@layer base {
-    input[type='radio'],
-    input[type='checkbox'] {
-        accent-color: var(--color-blue-400);
+    /* Liens d'action sous un résultat : texte seul, à la manière de Scholar. */
+    .actions-resultat {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.1rem;
+        font-size: 0.8125rem;
+        color: var(--color-slate-500);
+    }
+
+    .actions-resultat a,
+    .actions-resultat button {
+        color: var(--color-blue-400);
+    }
+
+    .actions-resultat a:hover,
+    .actions-resultat button:hover {
+        text-decoration: underline;
     }
 }

@@ -101,3 +101,23 @@ const grandEcran = window.matchMedia('(min-width: 1024px)');
 document.querySelectorAll('details[data-ouvert-sur-bureau]').forEach((panneau) => {
     if (grandEcran.matches) panneau.open = true;
 });
+
+/* Fenêtres <dialog> : <button data-ouvrir="id">. */
+document.addEventListener('click', (event) => {
+    const bouton = event.target.closest('[data-ouvrir]');
+    if (bouton) document.getElementById(bouton.dataset.ouvrir)?.showModal();
+});
+
+/* Copie d'une référence : <button data-copier="id-du-texte">. */
+document.addEventListener('click', async (event) => {
+    const bouton = event.target.closest('[data-copier]');
+    if (!bouton) return;
+    const texte = document.getElementById(bouton.dataset.copier)?.textContent.trim() ?? '';
+    try {
+        await navigator.clipboard.writeText(texte);
+        bouton.textContent = 'Copié';
+    } catch {
+        bouton.textContent = 'Copie impossible, sélectionnez le texte';
+    }
+    setTimeout(() => (bouton.textContent = 'Copier'), 2000);
+});

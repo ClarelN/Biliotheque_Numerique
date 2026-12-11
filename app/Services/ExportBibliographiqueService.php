@@ -8,33 +8,39 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ExportBibliographiqueService
 {
+    /**
+     * Référence au format APA (7e édition) :
+     * Nom, P. (Année). Titre [Mémoire de fin d'études, Filière]. Établissement.
+     */
     public function exporterAPA(Memoire $memoire): string
     {
-        $etudiant = $memoire->etudiant->user;
-        $nom      = $etudiant->nom;
-        $prenom   = $etudiant->prenom;
-        $annee    = $memoire->annee;
-        $titre    = $memoire->titre;
-        $filiere  = $memoire->filiere->nom;
+        $auteur = $memoire->etudiant->user;
+        $initiale = mb_strtoupper(mb_substr($auteur->prenom, 0, 1));
 
-        return "{$nom}, {$prenom}. ({$annee}). {$titre} [Mémoire de fin d'études, {$filiere}]. Institution.";
+        return sprintf(
+            "%s, %s. (%d). %s [Mémoire de fin d'études, %s]. %s.",
+            $auteur->nom,
+            $initiale,
+            $memoire->annee,
+            $memoire->titre,
+            $memoire->filiere->nom,
+            config('app.etablissement'),
+        );
     }
 
     public function exporterBibTeX(Memoire $memoire): string
     {
-        $etudiant = $memoire->etudiant->user;
-        $cle      = Str::slug($etudiant->nom . $memoire->annee);
-        $auteur   = $etudiant->nom . ', ' . $etudiant->prenom;
-        $titre    = $memoire->titre;
-        $annee    = $memoire->annee;
-        $ecole    = $memoire->filiere->nom;
+        $auteur = $memoire->etudiant->user;
+        $cle = Str::slug($auteur->nom, '') . $memoire->annee . Str::slug(Str::words($memoire->titre, 1, ''), '');
+        $echapper = fn (string $texte) => str_replace(['{', '}'], ['\\{', '\\}'], $texte);
 
         return "@mastersthesis{{$cle},\n"
-            . "  author = {{$auteur}},\n"
-            . "  title  = {{$titre}},\n"
-            . "  school = {{$ecole}},\n"
-            . "  year   = {{$annee}},\n"
+            . "  author = {{$echapper($auteur->nom)}, {$echapper($auteur->prenom)}},\n"
+            . "  title  = {{$echapper($memoire->titre)}},\n"
+            . "  school = {{$echapper(config('app.etablissement'))}},\n"
+            . "  year   = {{$memoire->annee}},\n"
             . "  type   = {Mémoire de fin d'études},\n"
+            . "  note   = {{$echapper($memoire->filiere->nom)}},\n"
             . "}";
     }
 

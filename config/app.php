@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+     * Établissement dont la bibliothèque recense les mémoires : affiché dans
+     * l'interface et repris dans les références bibliographiques exportées.
+     */
+    'etablissement' => env('APP_ETABLISSEMENT', 'Établissement'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

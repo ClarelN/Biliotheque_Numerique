@@ -2,7 +2,7 @@
 @section('title', 'Connexion')
 
 @section('content')
-<h2 class="text-3xl font-medium text-slate-900">Connexion</h2>
+<h1 class="text-3xl font-medium text-slate-900">Connexion</h1>
 <p class="mt-2 text-sm text-slate-500">Avec l'adresse e-mail fournie par votre établissement.</p>
 
 <form method="POST" action="{{ route('login.post') }}" class="mt-8 space-y-5" novalidate>
@@ -39,7 +39,7 @@
     Rester connecté sur cet appareil
   </label>
 
-  <button type="submit" class="w-full rounded-xl bg-blue-400 py-3 text-sm font-semibold text-white hover:bg-blue-500">
+  <button type="submit" class="w-full rounded-full bg-blue-400 py-3 text-sm font-semibold text-white hover:bg-blue-500">
     Se connecter
   </button>
 </form>

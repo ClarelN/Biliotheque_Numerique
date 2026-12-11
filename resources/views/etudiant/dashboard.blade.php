@@ -31,9 +31,9 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
   {{-- Derniers mémoires --}}
-  <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-      <p class="text-sm font-bold text-slate-700">Mes derniers mémoires</p>
+  <div class="lg:col-span-2 min-w-0">
+    <div class="flex items-baseline justify-between border-b border-slate-200 pb-2">
+      <h2 class="font-serif text-xl text-slate-900">Mes derniers mémoires</h2>
       <a href="{{ route('etudiant.memoires.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">Voir tout</a>
     </div>
     @if($derniersMemoires->isEmpty())
@@ -45,9 +45,9 @@
         actionLabel="Déposer un mémoire"
       />
     @else
-      <div class="divide-y divide-slate-100/50">
+      <div class="divide-y divide-slate-100">
         @foreach($derniersMemoires as $m)
-          <div class="flex items-center gap-4 px-6 py-4 hover:bg-blue-50/20 transition">
+          <div class="flex items-center gap-4 py-4">
             <div class="flex-1 min-w-0">
               <p class="text-sm font-semibold text-slate-700 truncate">{{ $m->titre }}</p>
               <p class="text-xs text-slate-400 mt-0.5">{{ $m->filiere->nom }}, déposé le {{ $m->date_depot->format('d/m/Y') }}</p>
@@ -62,18 +62,13 @@
           </div>
         @endforeach
       </div>
-      <div class="px-6 py-3 border-t border-slate-200">
-        <a href="{{ route('etudiant.memoires.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
-          Voir tous mes mémoires →
-        </a>
-      </div>
     @endif
   </div>
 
   {{-- Activité récente --}}
-  <div class="bg-white border border-slate-200 rounded-2xl">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-      <p class="text-sm font-bold text-slate-700">Activité récente</p>
+  <div class="min-w-0">
+    <div class="flex items-baseline justify-between border-b border-slate-200 pb-2">
+      <h2 class="font-serif text-xl text-slate-900">Activité récente</h2>
       <a href="{{ route('etudiant.notifications') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">Voir tout</a>
     </div>
     @if($notifications->isEmpty())
@@ -82,9 +77,9 @@
         icon='<path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>'
       />
     @else
-      <div class="divide-y divide-slate-100/50">
+      <div class="divide-y divide-slate-100">
         @foreach($notifications as $n)
-          <div class="flex items-start gap-3 px-6 py-3.5">
+          <div class="flex items-start gap-3 py-3.5">
             <div class="h-7 w-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 mt-0.5">
               <svg class="h-3.5 w-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -99,11 +94,6 @@
             @endif
           </div>
         @endforeach
-      </div>
-      <div class="px-6 py-3 border-t border-slate-200">
-        <a href="{{ route('etudiant.notifications') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
-          Voir toutes les notifications →
-        </a>
       </div>
     @endif
   </div>

@@ -27,9 +27,9 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
   {{-- Validations en attente --}}
-  <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-      <p class="text-sm font-bold text-slate-700">Dépôts à décider</p>
+  <div class="lg:col-span-2 min-w-0">
+    <div class="flex items-baseline justify-between border-b border-slate-200 pb-2">
+      <h2 class="font-serif text-xl text-slate-900">Dépôts à décider</h2>
       <a href="{{ route('admin.validations.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">Voir tout</a>
     </div>
     @if($memoiresEnAttente->isEmpty())
@@ -39,9 +39,9 @@
         icon='<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
       />
     @else
-      <div class="divide-y divide-slate-100/50">
+      <div class="divide-y divide-slate-100">
         @foreach($memoiresEnAttente as $m)
-          <div class="flex items-center gap-4 px-6 py-4 hover:bg-amber-50/20 transition">
+          <div class="flex items-center gap-4 py-4">
             <div class="flex-1 min-w-0">
               <p class="text-sm font-semibold text-slate-700 truncate">{{ $m->titre }}</p>
               <p class="text-xs text-slate-400 mt-0.5">
@@ -59,26 +59,21 @@
           </div>
         @endforeach
       </div>
-      <div class="px-6 py-3 border-t border-slate-200">
-        <a href="{{ route('admin.validations.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
-          Voir toutes les validations →
-        </a>
-      </div>
     @endif
   </div>
 
   {{-- Statistiques rapides --}}
-  <div class="bg-white border border-slate-200 rounded-2xl">
-    <div class="px-6 py-4 border-b border-slate-200">
-      <p class="text-sm font-bold text-slate-700">Répartition par statut</p>
+  <div class="min-w-0">
+    <div class="border-b border-slate-200 pb-2">
+      <h2 class="font-serif text-xl text-slate-900">Répartition par statut</h2>
     </div>
-    <div class="px-6 py-5 space-y-3">
+    <div class="py-4 space-y-3">
       @php
         $statutStats = [
-          ['label'=>'Publiés',     'val'=>$stats['publies'],     'color'=>'emerald', 'total'=>$stats['total_memoires']],
-          ['label'=>'Pré-validés', 'val'=>$stats['pre_valides'], 'color'=>'sky',     'total'=>$stats['total_memoires']],
-          ['label'=>'En attente',  'val'=>$stats['en_attente'],  'color'=>'amber',   'total'=>$stats['total_memoires']],
-          ['label'=>'Rejetés',     'val'=>$stats['rejetes'],     'color'=>'red',     'total'=>$stats['total_memoires']],
+          ['label'=>'Publiés',     'val'=>$stats['publies'], 'total'=>$stats['total_memoires']],
+          ['label'=>'Pré-validés', 'val'=>$stats['pre_valides'],     'total'=>$stats['total_memoires']],
+          ['label'=>'En attente',  'val'=>$stats['en_attente'],   'total'=>$stats['total_memoires']],
+          ['label'=>'Rejetés',     'val'=>$stats['rejetes'],     'total'=>$stats['total_memoires']],
         ];
       @endphp
       @foreach($statutStats as $s)
@@ -88,15 +83,15 @@
             <span class="text-xs font-bold text-slate-700">{{ $s['val'] }}</span>
           </div>
           <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full bg-{{ $s['color'] }}-400 rounded-full"
+            <div class="h-full bg-blue-400 rounded-full"
               style="width: {{ $s['total'] > 0 ? round(($s['val'] / $s['total']) * 100) : 0 }}%"></div>
           </div>
         </div>
       @endforeach
     </div>
-    <div class="px-6 pb-5">
+    <div>
       <a href="{{ route('admin.statistiques') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
-        Statistiques détaillées →
+        Statistiques détaillées
       </a>
     </div>
   </div>

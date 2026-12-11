@@ -8,7 +8,7 @@
     <span class="font-semibold text-slate-700">{{ $validations->total() }}</span> décision(s) enregistrée(s)
   </p>
   <a href="{{ route('admin.validations.index') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
-    Validations en attente →
+    Validations en attente
   </a>
 </div>
 

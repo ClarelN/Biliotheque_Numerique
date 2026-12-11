@@ -8,7 +8,7 @@
     <span class="font-semibold text-slate-700">{{ $memoires->total() }}</span> mémoire(s) en attente de validation
   </p>
   <a href="{{ route('admin.validations.historique') }}" class="text-xs text-blue-400 hover:text-blue-500 font-medium">
-    Voir l'historique →
+    Voir l'historique
   </a>
 </div>
 

@@ -18,7 +18,7 @@
   <aside class="lg:sticky lg:top-24 lg:self-start">
     <a href="{{ $retour }}" class="text-sm text-slate-600 hover:text-blue-400 hover:underline">Retour</a>
 
-    <div class="fiche mt-3 px-5 pb-10 pt-4">
+    <div class="mt-3 rounded-xl bg-papier px-5 py-4">
       <p class="cote">{{ $memoire->cote }}</p>
       <h1 class="mt-2 text-lg leading-snug font-medium text-slate-900">{{ $memoire->titre }}</h1>
       <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 text-sm leading-7">
@@ -44,7 +44,7 @@
   </aside>
 
   <section data-lecteur="{{ $streamUrl }}" data-echelle="1.2" aria-label="Lecteur du document"
-    class="flex min-w-0 flex-col overflow-hidden border border-slate-300 bg-slate-200 fullscreen:bg-slate-800">
+    class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-100 fullscreen:bg-slate-800">
 
     <div class="flex h-12 shrink-0 items-center gap-3 border-b border-slate-300 bg-papier px-3 text-sm text-slate-700">
       <div class="flex items-center gap-1">

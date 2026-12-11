@@ -3,11 +3,11 @@
 @section('largeur', 'max-w-lg')
 
 @section('content')
-<h2 class="text-3xl font-medium text-slate-900">Créer un compte</h2>
+<h1 class="text-3xl font-medium text-slate-900">Créer un compte</h1>
 <p class="mt-2 text-sm text-slate-500">Les étudiants déposent leurs mémoires, les enseignants suivent ceux qu'ils encadrent.</p>
 
 @if($errors->any())
-  <div role="alert" class="mt-6 border-l-4 border-red-700 bg-red-50 px-4 py-3 text-sm text-red-900">
+  <div role="alert" class="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-900">
     Le formulaire contient {{ $errors->count() }} {{ Str::plural('erreur', $errors->count()) }}, signalée(s) sous les champs concernés.
   </div>
 @endif
@@ -19,7 +19,7 @@
     <legend class="mb-2 text-sm font-medium text-slate-700">Vous êtes</legend>
     <div class="grid grid-cols-2 gap-3">
       @foreach(['etudiant' => ['Étudiant', 'Je dépose mon mémoire'], 'enseignant' => ['Enseignant', "J'encadre et je siège en jury"]] as $valeur => [$libelle, $aide])
-        <label class="cursor-pointer border border-slate-200 bg-white px-4 py-3 has-checked:border-blue-400 has-checked:bg-blue-50 has-focus-visible:outline-2 has-focus-visible:outline-dorure">
+        <label class="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-3 has-checked:border-blue-400 has-checked:bg-blue-50 has-focus-visible:outline-2 has-focus-visible:outline-blue-400">
           <input type="radio" name="role" value="{{ $valeur }}" class="sr-only" @checked(old('role', 'etudiant') === $valeur) />
           <span class="block font-serif text-base text-slate-900">{{ $libelle }}</span>
           <span class="block text-xs text-slate-500">{{ $aide }}</span>
@@ -105,7 +105,7 @@
     </div>
   </fieldset>
 
-  <button type="submit" class="w-full rounded-xl bg-blue-400 py-3 text-sm font-semibold text-white hover:bg-blue-500">
+  <button type="submit" class="w-full rounded-full bg-blue-400 py-3 text-sm font-semibold text-white hover:bg-blue-500">
     Créer mon compte
   </button>
 </form>
